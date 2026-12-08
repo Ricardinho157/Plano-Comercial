@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plano de Ação Comercial</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%230f766e%27/%3E%3Cstop offset=%271%27 stop-color=%27%230d9488%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M9 16.5l4.5 4.5L23 11%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<meta name="claude:search" content="Painel compartilhado de plano de ação comercial, no estilo de um quadro Planner, com macro atividades divididas em micro atividades, responsáveis, prazos e status. O time vê as pendências de cada pessoa em colunas por prazo, marca tarefas como concluídas, muda datas e status e registra atualizações. Tem visão geral com atrasos e carga por pessoa, quadro kanban, lista, calendário, linha do tempo tipo Gantt e cadastro da equipe.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a team's working board in the house B.I. style — calm, legible on a meeting-room screen.
+   IDEA: a Planner board crossed with a 1:1 meeting sheet: each person's pile of cards, sorted by when it is due.
+   PICTURE: per-person due-date columns of cards with avatars, round checkboxes and live date/status controls.
+   COLOUR and TYPE: white cards on cool grey, water-green teal as house colour, muted status colours; IBM Plex Sans, sober weights.
+   LAYOUT: left nav rail, header with the finding, view area; drawer on the right for full editing. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f8,#0f1117);--card:light-dark(#fff,#181b23);--ink:light-dark(#1d2030,#eceef4);--mut:light-dark(#6b7085,#9ba1b5);--line:light-dark(#e6e8ef,#2a2e3a);--soft:light-dark(#f1f2f7,#222632);
+--brand:light-dark(#0f766e,#0d9488);--brand2:light-dark(#0f766e,#0d9488);--brand-bg:light-dark(#e3f3f1,#102b29);--brand-ink:light-dark(#0f5f58,#5fd6c6);--onb:#fff;
+--nao:light-dark(#64748b,#a3afc2);--nao-bg:light-dark(#eef1f5,#262b36);--and:light-dark(#0f766e,#4fd1c0);--and-bg:light-dark(#e3f3f1,#102b29);
+--blq:light-dark(#9a6a1c,#dcb066);--blq-bg:light-dark(#f8f1e3,#30281a);--ok:light-dark(#475569,#a3afc2);--ok-bg:light-dark(#eceff3,#252a33);
+--late:light-dark(#cf3b3b,#ff8a8a);--late-bg:light-dark(#fcecec,#3a1a1a);--soon:light-dark(#134e4a,#99e2d8);--soon-bg:light-dark(#dcefec,#123230);--next:light-dark(#8fd0c6,#2c6d66);--semc:light-dark(#d5d8e1,#3a3f4d);
+--ft:"IBM Plex Sans",system-ui,sans-serif;--sh:0 1px 3px rgb(16 24 40/.06),0 1px 2px rgb(16 24 40/.04)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+option{color:var(--ink);background:var(--card)}[data-person]{cursor:pointer}
+.plink{all:unset;cursor:pointer;border-bottom:1px dashed transparent}.plink:hover{border-bottom-color:currentColor}.plink:focus-visible{outline:2px solid var(--brand)}
+h1,h2,h3,.num{font-family:var(--ft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select,textarea{font:inherit;font-size:15px;color:var(--ink)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+textarea{resize:vertical;width:100%}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--onb);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.ghost:hover{border-color:var(--mut)}
+.btn.danger{background:var(--late)}.btn[disabled]{opacity:.45;cursor:default}.btn.sm{min-height:34px;padding:5px 10px;font-size:14px}
+.x{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--mut);font-size:18px}.x:hover{background:var(--soft);color:var(--late)}
+.empty{color:var(--mut);padding:10px 0;font-size:14px}
+.late,.late small{color:var(--late)!important}.warn{color:var(--late);font-style:normal}
+.av{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:var(--c,#667);color:#fff;display:inline-grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.02em}
+.av.lg{width:52px;height:52px;font-size:18px}.av.sm{width:22px;height:22px;font-size:10px}
+.avs{display:flex;align-items:center}.avs .av{border:2px solid var(--card);margin-left:-6px}.avs .av:first-child{margin-left:0}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--nao-bg);color:var(--nao)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-and{background:var(--and-bg);color:var(--and)}.s-blq{background:var(--blq-bg);color:var(--blq)}.s-ok{background:var(--ok-bg);color:var(--ok)}.s-late{background:var(--late-bg);color:var(--late)}
+select.pill{border:0;min-height:30px;padding:2px 26px 2px 10px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%;background-size:4px 4px;background-repeat:no-repeat;cursor:pointer}
+select.pill::before{display:none}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.tag{font-size:12px;font-weight:600;color:var(--mut)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--late-bg);color:var(--late);margin-left:6px;vertical-align:middle;white-space:nowrap}
+.badge.mu{background:var(--soft);color:var(--mut)}.badge.b{background:var(--brand-bg);color:var(--brand)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.shell{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;width:236px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:14px 10px;overflow-y:auto;z-index:6}
+.side.mini{width:68px}.side.mini .lbl{display:none}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:8px 8px 16px;margin-bottom:4px}
+.wm{font-weight:500;letter-spacing:.3em;font-size:18px;white-space:nowrap}.appn{display:flex;align-items:center;gap:8px;color:var(--brand-ink);font-weight:600;font-size:14px;white-space:nowrap}
+.logo{width:24px;height:24px;flex:none;border-radius:7px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center}.logo svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.side.mini .brand{align-items:center}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a,.sbtn{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;min-height:42px;border:0;background:none;cursor:pointer;width:100%;text-align:left}
+.nav a:hover,.sbtn:hover{background:var(--soft)}.nav a.on{background:var(--brand);color:#fff}
+.nav svg,.sbtn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side.mini .nav a,.side.mini .sbtn{justify-content:center;padding-inline:0}
+.navsep{font-size:12px;font-weight:600;color:var(--mut);padding:14px 12px 6px}
+.side.mini .navsep{display:none}
+.sbtn.primary{background:var(--brand-bg);color:var(--brand-ink)}.sbtn.primary:hover{background:var(--brand-bg);filter:brightness(.97)}.sbtn[disabled]{opacity:.45;cursor:default}
+.mebox{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.mebox label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.brand{position:relative;width:100%}
+.colbtn{all:unset;cursor:pointer;position:absolute;top:2px;right:0;width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}
+.colbtn:hover{border-color:var(--brand);color:var(--brand-ink)}.colbtn:focus-visible{outline:2px solid var(--brand)}
+.colbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.side.mini .colbtn{position:static;margin-bottom:6px}.side.mini .colbtn svg{transform:rotate(180deg)}
+.viewas{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--mut);padding:0 4px 8px}
+.viewas select{background:var(--brand-bg);border-color:transparent;color:var(--brand-ink);font-weight:600}
+.side.mini .viewas{display:none}
+.themes{display:flex;background:var(--soft);border-radius:9px;padding:3px;gap:2px}.themes button{all:unset;cursor:pointer;flex:1;text-align:center;padding:6px 4px;border-radius:7px;font-size:13px;font-weight:600;color:var(--mut)}.themes button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}.themes button:focus-visible{outline:2px solid var(--brand)}
+.side.mini .themes{flex-direction:column}
+.side.mini .mebox label{display:none}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}
+ .side,.side.mini{position:sticky;top:0;height:auto;width:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:6px 8px;border-right:0;border-bottom:1px solid var(--line)}
+ .side>*{flex:none}.side .brand,.navsep,.mebox label{display:none}.viewas{flex-direction:row;align-items:center;padding:0 6px}.viewas select{min-height:36px}.nav{flex-direction:row}.nav a{white-space:nowrap}
+ .side .lbl,.side.mini .lbl{display:inline}.mebox{margin:0;padding:0 0 0 6px;border:0;border-left:1px solid var(--line);flex-direction:row}.acts .lbl{display:none!important}.acts{display:flex;gap:4px}.side .navsep{display:none!important}}
+.pres .side,.pres .top,.pres #tools{display:none}.pres .shell{grid-template-columns:minmax(0,1fr)}.pres main{font-size:17px}
+</style>
+<div class="shell">
+<aside class="side" id="side" aria-label="Menu do painel">
+  <div class="brand"><button class="colbtn" id="colapsa" aria-label="Recolher menu lateral" title="Recolher menu lateral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wm lbl">ZANLORENZI</span><span class="appn"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span class="lbl">Plano de Ação Comercial</span></span></div>
+  <label class="viewas lbl">Visualizar como<select id="me" aria-label="Visualizar como"></select></label>
+  <nav class="nav" aria-label="Visões">
+    <span class="navsep lbl">Acompanhamento</span>
+    <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lbl">Visão geral</span></a>
+    <a href="#reuniao" data-v="reuniao"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.2 2.4 3.6 5.2"/></svg><span class="lbl">Reunião por pessoa</span></a>
+    <a href="#reuniao" data-me><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lbl">Minhas pendências</span></a>
+    <a href="#time" data-v="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="3"/><circle cx="5" cy="15" r="2.5"/><circle cx="19" cy="15" r="2.5"/><path d="M12 9.5v3M12 12.5l-5.5 1.5M12 12.5l5.5 1.5M8.5 21c.3-1.7 1.6-2.8 3.5-2.8s3.2 1.1 3.5 2.8"/></svg><span class="lbl">Minha equipe</span></a>
+    <span class="navsep lbl">Visões do plano</span>
+    <a href="#quadro" data-v="quadro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg><span class="lbl">Quadro</span></a>
+    <a href="#lista" data-v="lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span class="lbl">Lista</span></a>
+    <a href="#calendario" data-v="calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Calendário</span></a>
+    <a href="#cronograma" data-v="cronograma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18"/><path d="M7 8h7M10 12h8M7 16h5"/></svg><span class="lbl">Linha do tempo</span></a>
+    <span class="navsep lbl">Cadastro</span>
+    <a href="#equipe" data-v="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.6-1.8 1.8-2.8 3.5-2.8s2.9 1 3.5 2.8M15 10h3M15 14h3"/></svg><span class="lbl">Equipe</span></a>
+  </nav>
+  <div class="acts" style="margin-top:12px;display:flex;flex-direction:column;gap:4px">
+    <button class="sbtn primary" id="nova" title="Nova macro atividade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Nova macro atividade</span></button>
+  </div>
+  <div class="mebox"><div class="themes" role="group" aria-label="Tema"><button data-th="light" title="Modo claro">☀<span class="lbl"> Claro</span></button><button data-th="dark" title="Modo escuro">☾<span class="lbl"> Escuro</span></button></div></div>
+</aside>
+<div class="app">
+<style>
+.band{padding:clamp(14px,1.8vw,24px) clamp(14px,1.4vw,22px)}
+.top{padding-bottom:6px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between}.top>div:first-child{flex:1 1 520px}
+h1{font-weight:600;font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--mut);margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.sync.err{color:var(--late)}
+.ex{display:flex;gap:8px;flex-wrap:wrap}
+#tools{padding-top:6px;padding-bottom:6px;background:var(--bg);z-index:5}
+@media(min-width:900px){#tools{position:sticky;top:0}}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--mut)}
+.fg select,.fg input{min-height:42px}.fq{flex:1 1 170px;max-width:280px}
+.fmain{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff!important;border:0;font-weight:700;min-width:200px;border-radius:12px;padding-right:34px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%),linear-gradient(135deg,var(--brand),var(--brand2));background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%,0 0;background-size:5px 5px,5px 5px,100% 100%;background-repeat:no-repeat;box-shadow:none}
+.fseg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.fseg button{all:unset;cursor:pointer;padding:8px 12px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.fseg button i{width:8px;height:8px;border-radius:50%}
+.fseg button.on{background:var(--card);color:var(--brand-ink);box-shadow:var(--sh)}.fseg button:focus-visible{outline:2px solid var(--brand)}
+.fact{margin-left:auto;display:flex;gap:6px;align-items:center}
+#fsum{display:none;font-size:14px;color:var(--mut)}.fcard.min .fg{display:none}.fcard.min #fsum{display:inline}.fcard.min{align-items:center}
+.fchip{display:inline-flex;align-items:center;gap:4px;background:var(--brand-bg);color:var(--brand);border-radius:999px;padding:2px 4px 2px 12px;font-size:14px;font-weight:600}
+main{padding-top:4px!important}
+</style>
+<header class="band top"><div><h1 id="h1">Plano de ação comercial</h1>
+  <p class="sub"><span>Ata dos gerentes comerciais de 23/11/2026 e novas demandas</span><span>Rito do time: segundas, 7h30–8h00</span><span class="sync" id="sync">Conectando…</span></p></div>
+  <div class="ex"><button class="btn ghost sm" id="lreset" hidden title="Volta aos dados originais desta cópia">Desfazer alterações locais</button><button class="btn ghost sm" id="bxh" hidden>Relatório (HTML)</button><button class="btn ghost sm" id="bxc" hidden>Planilha (CSV)</button></div>
+</header>
+<div class="band" id="tools" hidden><div class="fcard" id="fcard">
+  <label class="fg">Responsável<select id="fp" class="fmain" aria-label="Responsável"></select></label>
+  <div class="fg">Status<div class="fseg" id="fst" role="group" aria-label="Status"></div></div>
+  <label class="fg">Frente<select id="ffr" aria-label="Frente"></select></label>
+  <label class="fg fq">Busca<input type="search" id="q" placeholder="Ação, pessoa, micro atividade" aria-label="Buscar"></label>
+  <span id="fsum"></span><span id="fk"></span>
+  <div class="fact"><button class="btn ghost sm" id="ftog" aria-expanded="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros</button><button class="btn ghost sm" id="fclr">Limpar</button></div>
+</div></div>
+<style>
+.sec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--sh)}
+.sec>h2,.h2{font-size:18px;font-weight:700;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between}
+.sec>h2 small,.h2 small{font:400 13px var(--ft);color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.kpi{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:2px}
+.kpi:hover{border-color:var(--mut)}.kpi:focus-visible{outline:2px solid var(--brand)}
+.kpi b{font:600 clamp(28px,3.4vw,40px)/1 var(--ft)}.kpi span{font-size:14px;font-weight:600}.kpi small{font-size:13px;color:var(--mut)}
+.kpi.late b{color:var(--late)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.lead{font-size:16px;margin:0 0 14px;max-width:80ch}.lead b{font-weight:700}
+.prow{all:unset;cursor:pointer;box-sizing:border-box;display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 40px;gap:10px;align-items:center;padding:7px 4px;border-radius:8px;width:100%}
+.prow:hover{background:var(--soft)}.prow .nm{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .t{font:700 16px var(--ft);text-align:right}
+.sbar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--soft)}
+.sbar i{display:block;height:100%}.sbar .late{background:var(--late)}.sbar .week{background:var(--soon)}.sbar .next{background:var(--next)}.sbar .sem{background:var(--semc)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.hl{all:unset;cursor:pointer;box-sizing:border-box;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-top:1px solid var(--line);width:100%}
+.hl:first-of-type{border-top:0}.hl:hover{background:var(--soft)}
+.hl b{font:600 20px var(--ft);text-align:center}.hl.z b{color:var(--mut)}.hl span small{display:block;color:var(--mut);font-size:13px}
+.ln{all:unset;cursor:pointer;box-sizing:border-box;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;padding:8px 2px;border-top:1px solid var(--line);width:100%;align-items:center}
+.ln:hover{background:var(--soft)}.ln b{font:700 13px var(--ft);color:var(--mut);display:flex;flex-direction:column;align-items:flex-start;gap:4px}.ln em{display:block;font-style:normal;color:var(--mut);font-size:13px}.ln .r{font-size:13px;text-align:right;white-space:nowrap;font-weight:600}
+.ready{display:flex;align-items:center;gap:14px;margin-bottom:6px}.ready b{font:600 34px/1 var(--ft)}.ready .bar{flex:1;height:10px}.ready .bar i{background:var(--brand)}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.prow{grid-template-columns:110px minmax(0,1fr) 30px}}
+</style>
+<style>
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.pchip{all:unset;cursor:pointer;flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;white-space:nowrap}
+.pchip:hover{border-color:var(--mut)}.pchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pchip:focus-visible{outline:2px solid var(--brand)}
+.pchip .cnt{font:700 12px var(--ft);background:var(--soft);color:var(--ink);border-radius:999px;padding:1px 7px}.pchip .cnt.r{background:var(--late);color:#fff}
+.phead{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin:8px 0 14px}
+.phead h2{font-size:clamp(24px,3vw,32px);font-weight:600;margin:0;line-height:1.1}.phead .who{flex:1 1 260px;display:flex;align-items:center;gap:14px}
+.phead p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.pstats{display:flex;gap:18px;flex-wrap:wrap}.pstats div{display:flex;flex-direction:column}.pstats b[style]{color:var(--ink)!important}.pstats b{font:600 26px/1 var(--ft)}.pstats span{font-size:12px;color:var(--mut);font-weight:600}
+.pacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.rcol{background:var(--soft);border-radius:10px;padding:10px;min-height:120px}
+.rcol h3{font-size:15px;margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.rcol h3>span:last-child{font:700 12px var(--ft);background:var(--card);border-radius:999px;padding:1px 8px}
+.rcol.late h3{color:var(--late)}.rcol.week h3{color:var(--soon)}
+.rcol h3 small{display:block;font:500 12px var(--ft);color:var(--mut)}
+.it{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 10px 10px 8px;margin-bottom:8px;box-shadow:var(--sh);cursor:pointer}
+.it:hover{border-color:var(--mut)}.it.late{border-left:4px solid var(--late)}.it.done strong{text-decoration:line-through;color:var(--mut)}
+.ck{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;color:transparent;font-size:13px;font-weight:600;margin-top:1px}
+.ck:hover{border-color:var(--ok);color:var(--ok)}.ck.on{background:var(--ok);border-color:var(--ok);color:#fff}.ck[disabled]{cursor:default;opacity:.6}
+.it strong{display:block;font-size:15px;line-height:1.35;font-weight:600}
+.it .itk{font-size:12px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.it .itk i{font-style:normal;color:var(--brand-ink)}
+.flag{display:inline-flex;align-items:center;gap:4px;font:700 10.5px/1 var(--ft);letter-spacing:.04em;text-transform:uppercase;padding:4px 12px 4px 7px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 50%,100% 100%,0 100%);white-space:nowrap;flex:none}
+.flag svg{width:10px;height:10px;fill:currentColor}
+.flag.ma{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}.flag.mi{background:var(--brand-bg);color:var(--brand-ink)}
+.flag.sm{padding:3px 9px 3px 5px;font-size:9.5px}
+.fi{display:inline-block;width:9px;height:11px;margin-right:4px;vertical-align:-1px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}.fi.ma{background:var(--brand)}.fi.mi{background:var(--next)}
+.it small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.itf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.dch{min-height:30px;padding:2px 6px;font-size:13px;border-radius:6px;width:132px}.it.late .dch{color:var(--late);border-color:var(--late)}
+.it .bar{flex:1 1 60px;max-width:110px;margin-left:4px}.it .mi{font-size:12px;color:var(--mut)}
+.qadd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 150px auto;gap:8px;margin-top:12px;align-items:center}
+.donel{margin-top:14px}
+@media(max-width:1250px){.rcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.rcols{grid-template-columns:minmax(0,1fr)}.qadd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.vbar label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px}.seg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:7px;font-weight:600;font-size:14px}.seg button.on{background:var(--card);box-shadow:var(--sh)}.seg button:focus-visible{outline:2px solid var(--brand)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.col{background:var(--soft);border-radius:10px;padding:10px;min-height:200px}.col.over{outline:2px dashed var(--brand)}
+.col h3{margin:2px 4px 10px;font-size:15px;display:flex;justify-content:space-between;gap:8px}.col h3 span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col h3 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.cardx{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:7px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;box-shadow:var(--sh)}
+.cardx:hover{border-color:var(--mut)}.cardx.late{border-left:4px solid var(--late)}.cardx.ok strong{color:var(--mut);text-decoration:line-through}
+.cardx strong{font-size:15px;font-weight:600;line-height:1.35}
+.flab{align-self:flex-start;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;color:var(--brand-ink);background:var(--brand-bg)}
+.cmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);align-items:center}.cmeta .late{font-weight:600}
+.cfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--sh)}
+th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+tr[data-open]{cursor:pointer}tr[data-open]:hover td{background:var(--soft)}
+td.n{font:700 16px var(--ft);color:var(--mut);width:48px}
+td small{display:block;color:var(--mut);font-size:13px}.nw{white-space:nowrap}
+.xp{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);font-size:16px}.xp[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+tr.det td{background:var(--soft);padding:10px 14px 14px 58px}
+.el{list-style:none;padding:0;margin:0}.el li{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,170px) 76px;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.el li.ok{color:var(--mut)}.el li.ok span:nth-child(2){text-decoration:line-through}
+.gh2{font-size:17px;margin:20px 0 8px;display:flex;gap:10px;align-items:baseline}.gh2 small{font:400 13px var(--ft);color:var(--mut)}.gh2 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.stack tr.det td{padding:10px}.el li{grid-template-columns:22px minmax(0,1fr) 70px}.el li span:nth-child(3){display:none}}
+</style>
+<style>
+.calbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.calbar strong{font:600 24px var(--ft);min-width:210px;text-align:center}.calbar .ps{font-size:14px;color:var(--mut)}
+.calwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media(max-width:1200px){.calwrap{grid-template-columns:minmax(0,1fr)}}
+.calsc{overflow-x:auto;border-radius:10px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));background:var(--card);border:1px solid var(--line);border-radius:10px;min-width:790px;overflow:hidden}
+.cwd{font-size:12px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.cd{min-height:118px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px}.cd:nth-child(7n){border-right:0}
+.cd.out{background:var(--soft)}.cd.out .cdn{color:var(--mut)}
+.cdn{all:unset;cursor:pointer;font-weight:700;font-size:13px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}.cdn:hover{background:var(--soft)}
+.cd.hoje .cdn{background:var(--brand);color:var(--onb)}.cd.sel{box-shadow:inset 0 0 0 2px var(--brand)}
+.ch{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;font-size:12px;line-height:1.35;padding:3px 6px;border-radius:4px;background:var(--nao-bg);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch.and{background:var(--and-bg)}.ch.blq{background:var(--blq-bg)}.ch.late{background:var(--late-bg);color:var(--late);font-weight:600}.ch.ok{background:var(--ok-bg);color:var(--mut);text-decoration:line-through}.ch.meet{background:none;border:1px dashed var(--mut)}
+.more{all:unset;cursor:pointer;font-size:12px;color:var(--mut);padding:2px 6px}.more:hover{color:var(--ink)}
+.gantt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;box-shadow:var(--sh)}
+.gr{display:grid;grid-template-columns:minmax(120px,300px) minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line)}.gr:last-child{border-bottom:0}
+.gr[data-open]{cursor:pointer}.gr[data-open]:hover{background:var(--soft)}
+.gl{font-size:13px;padding:6px 10px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gl b{font-family:var(--ft);margin-right:5px;color:var(--mut)}
+.gt{position:relative;height:30px}.gh .gt{height:26px}
+.gm{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);font-size:12px;color:var(--mut);padding:4px 0 0 5px;white-space:nowrap;overflow:hidden}
+.gb{position:absolute;top:9px;height:12px;border-radius:6px;background:var(--nao);opacity:.55}.gb.and{background:var(--and);opacity:1}.gb.blq{background:var(--blq);opacity:1}.gb.late{background:var(--late);opacity:1}.gb.ok{background:var(--ok);opacity:.45}
+.gd{position:absolute;top:7px;width:10px;height:16px;margin-left:-5px;background:var(--ok);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.today{position:absolute;top:0;bottom:0;border-left:2px solid var(--brand);z-index:1}
+.tbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:14px}
+.alertb{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--late-bg);border:1px solid color-mix(in srgb,var(--late) 30%,transparent);color:var(--ink);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.alertb b{color:var(--late);font-size:17px}.alertb.okb{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}.alertb.okb b{color:var(--ok)}
+.trow{display:grid;grid-template-columns:minmax(200px,1.3fr) minmax(0,1.6fr) repeat(3,60px) 300px;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.trow.h{border-top:0;font-size:12px;font-weight:600;color:var(--mut);padding-top:0}
+.trow .nm{display:flex;align-items:center;gap:10px;min-width:0}.trow .nm small{display:block;color:var(--mut);font-size:12px}.trow .c{text-align:center;font:700 17px var(--ft)}
+.trow .acts2{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.tgrp{font-size:13px;font-weight:700;color:var(--brand-ink);padding:14px 4px 4px}
+@media(max-width:900px){.trow{grid-template-columns:minmax(0,1fr) repeat(3,44px)}.trow .sbar,.trow.h .bh{display:none}.trow .acts2{grid-column:1/-1;justify-content:flex-start}}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px}
+.pc header{display:flex;gap:12px;align-items:center}.pc h3{margin:0;font-size:17px}.pc p{margin:0;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.pc .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.unreg{display:flex;flex-wrap:wrap;gap:8px}.unreg span{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 6px;font-weight:600;font-size:14px}
+</style>
+<main class="band"><div id="main"><p class="empty">Carregando o plano…</p></div></main>
+</div></div>
+<style>
+#scrim{position:fixed;inset:0;background:rgb(0 0 0/.3);display:none;z-index:20}#scrim.on{display:block}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--card);z-index:21;overflow-y:auto;transform:translateX(100%);transition:transform .2s;box-shadow:-8px 0 30px rgb(0 0 0/.15);padding:16px 22px 40px}
+#dr.on{transform:none}
+#dr .hd{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:13px;gap:8px}
+#dr .ttl{font:700 22px/1.2 var(--ft);width:100%;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:6px 0;background:none}
+#dr .ttl:focus{border-bottom-color:var(--brand);outline:0}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+#dr label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mut)}#dr label>*{font-weight:400;color:var(--ink)}
+.blk{margin-top:22px}.blk h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}.blk h4 span:last-child{font-weight:500;color:var(--mut);font-size:13px}
+.blk label+label{margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{background:var(--soft);border-radius:999px;padding:3px 3px 3px 4px;display:flex;align-items:center;gap:6px;font-size:14px}.chip em{font-style:normal;font-size:12px;color:var(--mut)}
+.chip .x{width:26px;height:26px;font-size:15px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>input{flex:1 1 140px}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) 140px minmax(0,150px) 138px 32px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.ent.done .t{text-decoration:line-through;color:var(--mut)}.ent.late .d{border-color:var(--late);color:var(--late)}
+.ent input,.ent select{min-height:36px;padding:5px 8px;font-size:14px}
+.ent .w{grid-column:1/-1;font-size:12px;color:var(--late)}
+.newent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px) 140px;gap:6px;margin-top:10px}
+.alert{background:var(--soon-bg);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;font-size:14px;white-space:pre-wrap}.note.sys{color:var(--mut);font-size:13px;border-left-style:dotted}.note small{display:block;color:var(--mut);font-size:12px}
+.ckl{flex-direction:row!important;align-items:center;gap:8px!important;font-size:14px!important;color:var(--ink)!important}.ckl input{width:20px;height:20px;min-height:0}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;display:none;max-width:90vw}
+#cp{width:100%;min-height:160px;margin-top:10px;display:none;font-size:13px}
+@media(max-width:700px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}.ent{grid-template-columns:minmax(0,1fr) 32px}.ent>*:not(.t):not(.x){grid-column:1}.newent{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="scrim"></div>
+<aside id="dr" aria-label="Detalhes"></aside>
+<div id="toast" role="status"></div>
+<datalist id="dl-p"></datalist><datalist id="dl-f"></datalist><datalist id="dl-a"></datalist>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PANEL='https://claude.ai/artifact/CYxLfYys9a4MG3L8xwuVK8';
+const ST={nao:'A iniciar',and:'Em andamento',blq:'Bloqueado',ok:'Concluído'};
+const STK=Object.keys(ST);
+const FRENTES=['Portfólio e preço','Lançamentos','Visitas e execução','Trade','Campanhas e variáveis','Plano Mendoza','Forecast e frete','Controles e painéis','Projetos estratégicos'];
+const CAD=['Diário','Semanal','Quinzenal','Mensal','Trimestral','Sob demanda'];
+const VIEWS=['inicio','reuniao','time','quadro','lista','calendario','cronograma','equipe'],ALIAS={pessoas:'reuniao',pauta:'inicio'};
+const PAL=['#0f766e','#115e59','#334155','#0d8a80','#475569','#1f6f69','#3f4f63','#0e5d57'];
+const NONE='__none';
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const today=()=>iso(new Date());
+const dt=s=>new Date(s+'T12:00:00').getTime();
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const addM=(s,n)=>{const d=new Date(s.slice(0,8)+'01T12:00:00');d.setMonth(d.getMonth()+n);return iso(d)};
+const okD=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
+const fmt=s=>okD(String(s||'').slice(0,10))?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(2,4):'';
+const fmtS=s=>okD(s)?s.slice(8,10)+'/'+s.slice(5,7):'';
+const wd=s=>new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+const mes=s=>{const t=new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
+const mesC=s=>new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{month:'short'}).replace('.','')+'/'+s.slice(2,4);
+const fmtDT=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const weekStart=off=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return iso(d)};
+const weekEnd=()=>addD(weekStart(0),6);
+const daysSince=s=>{const t=new Date(s).getTime();return isNaN(t)?999:Math.floor((Date.now()-t)/864e5)};
+const R=i=>Array.isArray(i.resp)?i.resp.filter(x=>typeof x==='string'&&x.trim()):[];
+const E=i=>Array.isArray(i.entregaveis)?i.entregaveis.filter(x=>x&&typeof x==='object'):[];
+const N=i=>Array.isArray(i.notas)?i.notas.filter(x=>x&&typeof x==='object'):[];
+const T=i=>{const t=String(i.titulo||'').trim().replace(/[\s\-–—]+$/,'');return t&&t!=='Nova ação'?t:''};
+const title=i=>T(i)||'Sem título';
+const MS=x=>ST[x.st]?x.st:(x.ok?'ok':'nao');
+const mok=x=>MS(x)==='ok';
+const mlate=(i,x)=>i.status!=='ok'&&!mok(x)&&okD(x.prazo)&&x.prazo<today();
+const msoon=(i,x)=>i.status!=='ok'&&!mok(x)&&okD(x.prazo)&&x.prazo>=today()&&x.prazo<=addD(today(),7);
+const micros=list=>{const o=[];list.forEach(i=>E(i).forEach((x,k)=>o.push({i,x,k})));return o};
+const mnum=(i,k)=>`${i.n}.${k+1}`;
+const late=i=>i.status!=='ok'&&okD(i.prazo)&&i.prazo<today();
+const soon=i=>i.status!=='ok'&&okD(i.prazo)&&i.prazo>=today()&&i.prazo<=addD(today(),7);
+const stale=i=>i.status!=='ok'&&daysSince(i.atualizadoEm)>=7;
+const noOwner=i=>!R(i).length;
+const prog=i=>{if(i.status==='ok')return 100;const e=E(i);return e.length?Math.round(e.filter(mok).length/e.length*100):0};
+const prazoTxt=i=>i.status==='ok'&&i.conclusao?'Concluída '+fmt(i.conclusao):i.prazo?fmt(i.prazo):(i.recorr||'Sem prazo');
+const respTxtP=i=>R(i).join(', ')||'Sem responsável';
+const byN=(a,b)=>(+a.n||999)-(+b.n||999);
+const byPrazo=(a,b)=>{const x=a.prazo||'9999',y=b.prazo||'9999';return x<y?-1:x>y?1:byN(a,b)};
+const byMP=(a,b)=>{const x=a.x.prazo||'9999',y=b.x.prazo||'9999';return x<y?-1:x>y?1:byN(a.i,b.i)||a.k-b.k};
+const P=p=>({gestores:Array.isArray(p.gestores)?p.gestores.filter(x=>typeof x==='string'&&x.trim()):[],nome:String(p.nome||'').trim(),cargo:String(p.cargo||''),area:String(p.area||''),email:String(p.email||'').trim(),emailOk:!!p.emailOk,ativo:p.ativo!==false,_id:p._id});
+const validEmail=e=>/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(e);
+const nk=v=>String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+const hue=n=>{let h=0;for(const c of nk(n))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const ini=n=>n===NONE?'?':String(n).split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const av=(n,sz,click)=>`<i class="av${sz?' '+sz:''}" style="--c:${n===NONE?'var(--late)':hue(n)}" title="${esc(n===NONE?'Sem responsável':n)}"${click&&n!==NONE?` data-person="${esc(n)}"`:''}>${esc(ini(n))}</i>`;
+const plink=n=>`<button class="plink" data-person="${esc(n)}" title="Abrir cadastro de ${esc(n)}">${esc(n)}</button>`;
+const avs=(r,max=4)=>r.length?`<span class="avs">${r.slice(0,max).map(n=>av(n,'sm',1)).join('')}${r.length>max?`<i class="av sm" style="--c:var(--mut)">+${r.length-max}</i>`:''}</span>`:'';
+const pill=(st,lateFlag)=>lateFlag?`<span class="pill s-late">Atrasada</span>`:`<span class="pill s-${esc(st||'nao')}">${esc(ST[st]||'A iniciar')}</span>`;
+let db=null,user=null,dl=null,myId=null,canWrite=false,items=[],pessoas=[],loaded=false,openId=null,drMode='acao',view='inicio',delArm=false;
+let gst='',tArea='',fMin=false;
+let sortBy='frente',qGroup='status',crMode='macro',calM=today().slice(0,8)+'01',calShow='tudo',calDay='',who='',me='',pres=false;
+const expanded=new Set();
+const flt={q:'',fr:'',p:'',st:'',k:''};
+const pByName=n=>pessoas.find(p=>p.nome===n);
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3600)}
+function setSync(t,err){const e=$('#sync');e.textContent=t;e.classList.toggle('err',!!err)}
+function people(){const m=new Map(),add=n=>{const k=nk(n);if(k&&!m.has(k))m.set(k,n)};pessoas.filter(p=>p.ativo&&p.nome).forEach(p=>add(p.nome));items.forEach(i=>{R(i).forEach(add);E(i).forEach(x=>x.resp&&add(x.resp))});return[...m.values()].sort((a,b)=>a.localeCompare(b,'pt-BR'))}
+const canon=v=>{v=String(v||'').trim().replace(/\s+/g,' ');if(!v)return v;return people().find(p=>nk(p)===nk(v))||v};
+function frentes(){const s=new Set(FRENTES);items.forEach(i=>i.frente&&s.add(String(i.frente)));return[...s]}
+const frCol=()=>'var(--brand)';
+
+/* ---------- filtros ---------- */
+const KF={late:i=>late(i)||E(i).some(x=>mlate(i,x)),soon:i=>soon(i)||E(i).some(x=>msoon(i,x)),own:i=>noOwner(i)&&i.status!=='ok',noprazo:i=>i.status!=='ok'&&!okD(i.prazo)&&!i.recorr,and:i=>i.status==='and',ok:i=>i.status==='ok',open:i=>i.status!=='ok',multi:i=>i.status!=='ok'&&R(i).length>=3,stale,stuck:i=>(i.status||'nao')==='nao'&&E(i).some(x=>MS(x)!=='nao'),mnoresp:i=>i.status!=='ok'&&E(i).some(x=>!mok(x)&&!x.resp),mnoprazo:i=>i.status!=='ok'&&E(i).some(x=>!mok(x)&&!okD(x.prazo)),unreg:i=>i.status!=='ok'&&R(i).some(n=>!pByName(n)),nomicro:i=>i.status!=='ok'&&!E(i).length};
+const KL={late:'Com atraso',soon:'Vencem em 7 dias',own:'Macro sem dono',noprazo:'Macro sem prazo',and:'Em andamento',ok:'Concluídas',open:'Em aberto',multi:'3 ou mais responsáveis',stale:'Sem atualização há 7+ dias',stuck:'Status desatualizado',mnoresp:'Com micro sem responsável',mnoprazo:'Com micro sem prazo',unreg:'Responsável não cadastrado',nomicro:'Sem micro atividades'};
+function match(i){
+  if(flt.fr&&i.frente!==flt.fr)return false;
+  if(flt.p&&!R(i).includes(flt.p)&&!E(i).some(x=>x.resp===flt.p))return false;
+  if(flt.st&&(i.status||'nao')!==flt.st)return false;
+  if(flt.k&&KF[flt.k]&&!KF[flt.k](i))return false;
+  if(flt.q){const h=[i.titulo,i.desc,i.passos,i.riscos,i.indicador,R(i).join(' '),i.frente,'#'+i.n,E(i).map(e=>e.t+' '+(e.resp||'')).join(' ')].join(' ');if(!nk(h).includes(nk(flt.q)))return false}
+  return true}
+function renderFilters(){
+  const opt=(arr,sel,all)=>`<option value="">${all}</option>`+arr.map(v=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v)}</option>`).join('');
+  $('#ffr').innerHTML=opt(frentes(),flt.fr,'Todas as frentes');
+  $('#fp').innerHTML=opt(people(),flt.p,'Todos os responsáveis');
+  $('#fst').innerHTML=[['','Todos']].concat(STK.map(k=>[k,ST[k]])).map(([k,l])=>`<button data-fst="${k}" class="${flt.st===k?'on':''}" aria-pressed="${flt.st===k}">${k?`<i style="background:var(--${k})"></i>`:''}${l}</button>`).join('');
+  $('#dl-a').innerHTML=[...new Set(pessoas.map(p=>p.area).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('');
+  $('#dl-p').innerHTML=people().map(p=>`<option value="${esc(p)}">`).join('');
+  $('#dl-f').innerHTML=frentes().map(p=>`<option value="${esc(p)}">`).join('');
+  $('#me').innerHTML=`<option value="">Visão geral (todos)</option>`+people().map(p=>`<option value="${esc(p)}"${p===me?' selected':''}>${esc(p)}</option>`).join('');
+  $('#nova').disabled=!canWrite;
+}
+function go(v,k){flt.k=k||'';if(location.hash.slice(1)===v)renderMain();else location.hash=v}
+
+/* ---------- itens por pessoa ---------- */
+function workItems(name,list){
+  const out=[];
+  list.forEach(i=>{
+    if(name===NONE){if(noOwner(i)&&i.status!=='ok')out.push({kind:'macro',i,d:i.prazo,done:false,st:i.status||'nao'});
+      if(i.status!=='ok')E(i).forEach((x,k)=>{if(!x.resp&&!mok(x))out.push({kind:'micro',i,x,k,d:x.prazo,done:false,st:MS(x)})});return}
+    if(R(i).includes(name))out.push({kind:'macro',i,d:i.prazo,done:i.status==='ok',st:i.status||'nao',dono:R(i)[0]===name});
+    E(i).forEach((x,k)=>{if(x.resp===name)out.push({kind:'micro',i,x,k,d:x.prazo,done:mok(x)||i.status==='ok',st:MS(x)})})});
+  return out}
+const bucketOf=it=>it.done?'ok':!okD(it.d)?'sem':it.d<today()?'late':it.d<=weekEnd()?'week':'next';
+const byIt=(a,b)=>{const x=a.d||'9999',y=b.d||'9999';return x<y?-1:x>y?1:byN(a.i,b.i)||(a.kind==='macro'?-1:1)||(a.k||0)-(b.k||0)};
+const itLate=it=>it.kind==='micro'?mlate(it.i,it.x):late(it.i);
+const doneDate=it=>it.kind==='micro'?it.x.conclusao:it.i.conclusao;
+
+/* ---------- visão geral ---------- */
+function stats(){
+  const open=items.filter(i=>i.status!=='ok'),ms=micros(open).filter(m=>!mok(m.x));
+  return {open,ms,lateM:open.filter(late),lateMi:ms.filter(m=>mlate(m.i,m.x)),soonM:open.filter(soon),soonMi:ms.filter(m=>msoon(m.i,m.x)),own:open.filter(noOwner),and:items.filter(i=>i.status==='and'),ok:items.filter(i=>i.status==='ok'),ready:open.filter(i=>!noOwner(i)&&(okD(i.prazo)||i.recorr))}}
+const FLAG='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0h1.4v10H1zM2.6 .6h6.2L7.2 3l1.6 2.4H2.6z"/></svg>';
+const flag=(micro,sm)=>`<span class="flag ${micro?'mi':'ma'}${sm?' sm':''}">${FLAG}${micro?'Micro':'Macro'}</span>`;
+const isMicroNum=n=>/^#?\d+\.\d+$/.test(String(n));
+const fi=micro=>`<i class="fi ${micro?'mi':'ma'}" aria-hidden="true"></i>`;
+const lnRow=(id,num,t1,t2,r,lr)=>`<button class="ln" data-open="${esc(id)}"><b>${/^#?\d/.test(String(num))?flag(isMicroNum(num),1):''}${esc(num)}</b><span>${esc(t1)}<em>${esc(t2)}</em></span><span class="r${lr?' late':''}">${esc(r)}</span></button>`;
+function renderInicio(){
+  const s=stats(),tot=items.length?Math.round(items.reduce((a,i)=>a+prog(i),0)/items.length):0;
+  const rp=s.open.length?Math.round(s.ready.length/s.open.length*100):100;
+  const nLate=s.lateM.length+s.lateMi.length,nSoon=s.soonM.length+s.soonMi.length,nao=s.open.filter(i=>(i.status||'nao')==='nao').length;
+  const k=[['open','Macros em aberto',s.open.length,`${s.ms.length} micro em aberto`,''],['and','Em andamento',s.and.length,`${nao} ainda a iniciar`,'and'],['late','Atrasadas',nLate,`${s.lateM.length} macro · ${s.lateMi.length} micro`,nLate?'late':''],['soon','Vencem em 7 dias',nSoon,`${s.soonM.length} macro · ${s.soonMi.length} micro`,nSoon?'soon':''],['own','Sem dono',s.own.length,'macros sem responsável',''],['ok','Concluídas',s.ok.length,`${tot}% do plano entregue`,'ok']];
+  const lead=[nLate?`<b class="late">${nLate} ${nLate>1?'itens atrasados':'item atrasado'}</b>`:'<b>Nenhum atraso</b>',nSoon?`<b>${nSoon}</b> vencem nos próximos 7 dias`:'',s.own.length?`<b>${s.own.length} macros</b> ainda sem dono`:'',s.and.length?'':`nenhuma macro marcada como <b>em andamento</b>`].filter(Boolean);
+  const rows=people().map(n=>{const w=workItems(n,items).filter(x=>!x.done),c={late:0,week:0,next:0,sem:0};w.forEach(x=>c[bucketOf(x)]++);return{n,c,t:w.length}}).filter(r=>r.t);
+  const nw=workItems(NONE,items),nc={late:0,week:0,next:0,sem:0};nw.forEach(x=>nc[bucketOf(x)]++);
+  rows.sort((a,b)=>b.c.late-a.c.late||b.t-a.t||a.n.localeCompare(b.n,'pt-BR'));if(nw.length)rows.unshift({n:NONE,c:nc,t:nw.length});
+  const max=Math.max(1,...rows.filter(r=>r.n!==NONE).map(r=>r.t));
+  const prow=r=>`<button class="prow" data-who="${esc(r.n)}" title="Abrir reunião de ${esc(r.n===NONE?'itens sem responsável':r.n)}"><span class="nm">${av(r.n,'sm')}${esc(r.n===NONE?'Sem responsável':r.n)}</span><span class="sbar" aria-label="${r.c.late} atrasadas, ${r.c.week} até domingo, ${r.c.next} depois, ${r.c.sem} sem prazo">${['late','week','next','sem'].map(b=>r.c[b]?`<i class="${b}" style="width:${Math.min(100,r.c[b]/max*100)}%"></i>`:'').join('')}</span><span class="t${r.c.late?' late':''}">${r.t}</span></button>`;
+  const ms=micros(s.open),mNoR=ms.filter(m=>!mok(m.x)&&!m.x.resp).length,mNoP=ms.filter(m=>!mok(m.x)&&!okD(m.x.prazo)).length;
+  const unreg=people().filter(n=>!pByName(n)).length;
+  const H=[['own','Macros sem dono',s.own.length,'Defina quem responde por cada uma'],['noprazo','Macros sem prazo nem recorrência',items.filter(KF.noprazo).length,'Sem data, não entram em atraso nem no calendário'],['mnoresp','Micro atividades sem responsável',mNoR,'Abra a reunião “Sem responsável” para distribuir'],['mnoprazo','Micro atividades sem prazo',mNoP,'Peça a data a quem executa'],['stuck','Status desatualizado',items.filter(KF.stuck).length,'Já tem micro andando, mas a macro está “A iniciar”'],['multi','Macros com 3+ responsáveis',items.filter(KF.multi).length,'O 1º da lista vira o dono; os demais, envolvidos'],['unreg','Nomes fora do cadastro',unreg,'Pessoas ou áreas sem cadastro na Equipe'],['stale','Sem atualização há 7+ dias',items.filter(stale).length,'Registre o que avançou ao abrir a macro']];
+  const t=today(),lim=addD(t,14);
+  const up=[];s.open.forEach(i=>{if(okD(i.prazo)&&i.prazo<=lim)up.push({d:i.prazo,id:i._id,num:'#'+i.n,t1:title(i),t2:'Macro · '+respTxtP(i),l:late(i)})});
+  ms.forEach(({i,x,k})=>{if(!mok(x)&&okD(x.prazo)&&x.prazo<=lim)up.push({d:x.prazo,id:i._id,num:'#'+mnum(i,k),t1:x.t,t2:'Micro · '+(x.resp||'sem responsável'),l:mlate(i,x)})});
+  up.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  const myTeam=me&&gestoresList().includes(me)?teamData(me):[],tLate=new Set(myTeam.flatMap(r=>r.c.late.map(ikey))).size;
+  return (tLate?`<div class="alertb"><b>⚠ Sua equipe tem ${tLate} ${tLate>1?'demandas atrasadas':'demanda atrasada'}</b><span>${myTeam.filter(r=>r.c.late.length).map(r=>esc(r.p.nome.split(' ')[0])+' ('+r.c.late.length+')').join(' · ')}</span><a class="btn sm" href="#time" style="margin-left:auto">Abrir Minha equipe</a></div>`:'')+`<p class="lead">${lead.join(' · ')}.</p>
+  <div class="kpis">${k.map(([key,lab,v,sub,cls])=>`<button class="kpi ${cls}" data-go="${key}"><b>${v}</b><span>${lab}</span><small>${esc(sub)}</small></button>`).join('')}</div>
+  <div class="hgrid"><section class="sec"><h2>Pendências por pessoa <small>clique numa pessoa para abrir a reunião dela</small></h2>${rows.map(prow).join('')||'<p class="empty">Ninguém com pendências.</p>'}
+    <div class="leg"><span><i style="background:var(--late)"></i>Atrasado</span><span><i style="background:var(--soon)"></i>Até domingo</span><span><i style="background:var(--next)"></i>Mais adiante</span><span><i style="background:var(--semc)"></i>Sem prazo</span></div></section>
+  <div style="display:flex;flex-direction:column;gap:14px"><section class="sec"><h2>Saúde do plano <small>o que falta para o plano rodar sozinho</small></h2>
+    <div class="ready"><b>${rp}%</b><div class="bar"><i style="width:${rp}%"></i></div></div><p class="empty" style="padding:0 0 6px">das macros em aberto têm dono e prazo (ou rotina definida)</p>
+    ${H.map(([key,l,v,sub])=>`<button class="hl ${v?'r':'z'}" data-health="${key}"><b>${v||'✓'}</b><span>${esc(l)}<small>${esc(sub)}</small></span><span class="tag">${v?'Ver →':''}</span></button>`).join('')}</section>
+  <section class="sec"><h2>Próximos 14 dias <small>${up.length} prazo${up.length===1?'':'s'}</small></h2>${up.slice(0,14).map(e=>lnRow(e.id,e.num,e.t1,e.t2,e.l?fmtS(e.d)+' · atrasado':wd(e.d)+' '+fmtS(e.d),e.l)).join('')||'<p class="empty">Nenhum prazo nos próximos 14 dias.</p>'}${up.length>14?`<p class="empty">+${up.length-14} no calendário</p>`:''}
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="cppauta">Copiar pauta da semana</button></div><textarea id="cp" readonly aria-label="Texto da pauta"></textarea></section></div></div>`}
+
+/* ---------- reunião por pessoa ---------- */
+function personText(name,its){
+  const open=its.filter(x=>!x.done).sort(byIt),first=name===NONE?'':name.split(' ')[0];
+  let b=name===NONE?`Atividades sem responsável no Plano de Ação Comercial (${fmt(today())}).\n`:`Olá, ${first}!\n\nSeguem suas pendências no Plano de Ação Comercial, atualizado em ${fmt(today())}.\n`;
+  [['late','ATRASADAS'],['week','ATÉ DOMINGO'],['next','PRÓXIMAS'],['sem','SEM PRAZO / ROTINA']].forEach(([k,l])=>{const g=open.filter(x=>bucketOf(x)===k);if(g.length)b+=`\n${l}\n`+g.map(x=>`• ${x.kind==='micro'?'#'+mnum(x.i,x.k)+' '+x.x.t+' (macro: '+title(x.i)+')':'#'+x.i.n+' '+title(x.i)} — ${okD(x.d)?'prazo '+fmt(x.d):(x.kind==='macro'&&x.i.recorr?x.i.recorr:'sem prazo')} — ${ST[x.st]||'A iniciar'}`).join('\n')+'\n'});
+  if(!open.length)b+='\nNenhuma pendência em aberto.\n';
+  b+=`\nPainel completo: ${PANEL}\n`;
+  return {subject:`Plano de Ação Comercial — pendências${first?' de '+first:''} (${fmt(today())})`,body:b}}
+function mailHref(to,subject,body){let b=body;if(b.length>1600)b=b.slice(0,1600)+'\n…\n(lista completa no painel: '+PANEL+')';return `mailto:${to.split(',').map(e=>encodeURIComponent(e.trim())).join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(b)}`}
+function itemCard(it,person){
+  const {i}=it,isM=it.kind==='micro',x=it.x,lt=itLate(it),d=canWrite?'':' disabled';
+  const ka=`data-id="${esc(i._id)}"${isM?` data-k="${it.k}"`:''}`;
+  const others=R(i).filter(n=>n!==person);
+  let sub=isM?`de #${i.n} ${title(i)}`:`${i.frente||'Sem frente'}${it.dono===false?' · envolvido(a)':''}${others.length&&person!==NONE?' · com '+others.map(n=>n.split(' ')[0]).join(', '):''}`;
+  const e=E(i),noR=e.filter(y=>!y.resp&&!mok(y)).length;
+  const extra=!isM&&e.length?`<span class="bar" title="${e.filter(mok).length} de ${e.length} micro concluídas"><i style="width:${prog(i)}%"></i></span><span class="mi">${e.filter(mok).length}/${e.length} micro${noR&&person!==NONE?` · ${noR} sem dono`:''}</span>`:'';
+  const rec=!isM&&!okD(i.prazo)&&i.recorr?`<span class="badge mu">${esc(i.recorr)}</span>`:'';
+  return `<div class="it${lt?' late':''}${it.done?' done':''}" data-open="${esc(i._id)}">
+  <button class="ck${it.done?' on':''}" data-done ${ka} aria-label="${it.done?'Reabrir':'Marcar como concluída'}"${d}>✓</button>
+  <div><span class="itk">${flag(isM)}#${esc(isM?mnum(i,it.k):i.n)}${!isM&&it.dono?' · <i>dono</i>':''}${i.prioridade==='alta'?' · <i>alta prioridade</i>':''}</span><strong>${esc(isM?x.t:title(i))}</strong><small>${esc(sub)}</small>
+  <div class="itf"><input type="date" class="dch" data-date ${ka} value="${esc(it.d||'')}" aria-label="Prazo"${d}><select class="pill s-${esc(it.st)}" data-st ${ka} aria-label="Status"${d}>${STK.map(s=>`<option value="${s}"${s===it.st?' selected':''}>${ST[s]}</option>`).join('')}</select>${rec}${extra}</div></div></div>`}
+function renderReuniao(){
+  const names=people(),none=workItems(NONE,items).length;
+  const counts=n=>{const w=workItems(n,items).filter(x=>!x.done);return{t:w.length,l:w.filter(x=>bucketOf(x)==='late').length}};
+  if(!(who===NONE&&none)&&!names.includes(who)){const c=names.map(n=>({n,...counts(n)})).filter(c=>c.t);who=me&&names.includes(me)?me:(c.sort((a,b)=>b.l-a.l||b.t-a.t)[0]||{}).n||names[0]||''}
+  if(!who)return '<p class="empty">Ninguém cadastrado ainda.</p>';
+  const order=(none?[NONE]:[]).concat(names);
+  const strip=`<div class="strip" role="tablist" aria-label="Pessoas">${order.map(n=>{const c=n===NONE?{t:none,l:workItems(NONE,items).filter(x=>bucketOf(x)==='late').length}:counts(n);return `<button class="pchip${n===who?' on':''}" data-who="${esc(n)}" role="tab" aria-selected="${n===who}">${av(n,'sm')}${esc(n===NONE?'Sem responsável':n.split(' ')[0]+(n.split(' ')[1]?' '+n.split(' ')[1][0]+'.':''))}<span class="cnt${c.l?' r':''}">${c.t}</span></button>`}).join('')}</div>`;
+  const its=workItems(who,items),open=its.filter(x=>!x.done),p=who===NONE?null:pByName(who);
+  const B={late:[],week:[],next:[],sem:[]};open.forEach(x=>B[bucketOf(x)].push(x));Object.values(B).forEach(l=>l.sort(byIt));
+  const recent=its.filter(x=>x.done&&okD(doneDate(x))&&doneDate(x)>=addD(today(),-14)).sort((a,b)=>doneDate(b).localeCompare(doneDate(a)));
+  const nm=who===NONE?'Sem responsável':who,ix=order.indexOf(who);
+  const mt=p&&p.email&&validEmail(p.email)?personText(who,its):null;
+  const head=`<div class="phead"><div class="who">${av(who,'lg',1)}<div><h2>${who===NONE?esc(nm):plink(nm)}</h2><p>${who===NONE?'Macros e micro atividades que ainda precisam de dono':p?esc([p.cargo,p.area].filter(Boolean).join(' · ')||'Cargo não informado')+(p.email?' · '+esc(p.email):''):'<span class="warn">Não cadastrado na Equipe</span>'}</p></div></div>
+    <div class="pstats"><div><b>${open.length}</b><span>pendentes</span></div><div><b class="${B.late.length?'late':''}">${B.late.length}</b><span>atrasadas</span></div><div><b style="color:var(--soon)">${B.week.length}</b><span>até domingo</span></div><div><b style="color:var(--ok)">${recent.length}</b><span>entregues em 14 dias</span></div></div>
+    <div class="pacts"><button class="btn ghost sm" data-step="-1" aria-label="Pessoa anterior"${ix<=0?' disabled':''}>←</button><button class="btn ghost sm" data-step="1" aria-label="Próxima pessoa"${ix>=order.length-1?' disabled':''}>→</button><button class="btn ghost sm" id="pres">${pres?'Sair da apresentação':'Apresentar'}</button><button class="btn ghost sm" id="cpp">Copiar resumo</button>${mt?`<a class="btn ghost sm" href="${esc(mailHref(p.email,mt.subject,mt.body))}" target="_blank" rel="noopener">E-mail</a>`:''}</div></div>`;
+  const we=weekEnd();
+  const col=(k,t,sub)=>`<section class="rcol ${k}"><h3><span>${t}<small>${sub}</small></span><span>${B[k].length}</span></h3>${B[k].map(x=>itemCard(x,who)).join('')||'<p class="empty" style="padding:4px">Nada aqui.</p>'}</section>`;
+  const mine=items.filter(i=>i.status!=='ok'&&(who===NONE||R(i).includes(who))).sort(byN),rest=items.filter(i=>i.status!=='ok'&&!mine.includes(i)).sort(byN);
+  const qa=canWrite?`<div class="sec" style="margin-top:14px"><h2 style="margin-bottom:4px">Combinar nova micro atividade${who===NONE?'':' para '+esc(who.split(' ')[0])}</h2>
+    <div class="qadd"><select id="qam" aria-label="Macro atividade">${mine.length?`<optgroup label="${who===NONE?'Macros sem dono':'Macros de '+esc(who.split(' ')[0])}">${mine.map(i=>`<option value="${esc(i._id)}">#${esc(i.n)} ${esc(title(i))}</option>`).join('')}</optgroup>`:''}<optgroup label="Outras macros">${rest.map(i=>`<option value="${esc(i._id)}">#${esc(i.n)} ${esc(title(i))}</option>`).join('')}</optgroup></select>
+    <input id="qat" placeholder="O que será feito"><input type="date" id="qad" aria-label="Prazo"><button class="btn" id="qago">Adicionar</button></div></div>`:'';
+  return strip+head+`<div class="leg" style="margin:-6px 0 12px"><span>${flag(0,1)} entrega principal</span><span>${flag(1,1)} tarefa que compõe uma macro</span></div><div class="rcols">${col('late','Atrasado','prazo já passou')}${col('week','Até domingo',fmtS(today())+' a '+fmtS(we))}${col('next','Mais adiante','depois desta semana')}${col('sem','Sem prazo','definir data ou rotina')}</div>`+qa+
+  (recent.length?`<div class="sec donel"><h2>Entregue nos últimos 14 dias <small>${recent.length}</small></h2>${recent.map(x=>lnRow(x.i._id,'#'+(x.kind==='micro'?mnum(x.i,x.k):x.i.n),x.kind==='micro'?x.x.t:title(x.i),x.kind==='micro'?'Micro de '+title(x.i):'Macro',fmt(doneDate(x)))).join('')}</div>`:'')}
+
+/* ---------- minha equipe ---------- */
+const gestoresList=()=>[...new Set(pessoas.filter(p=>p.ativo).flatMap(p=>p.gestores))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+const teamOf=g=>pessoas.filter(p=>p.ativo&&p.nome&&p.gestores.includes(g));
+const ikey=x=>x.i._id+'|'+(x.kind==='micro'?x.k:'m');
+const daysLate=d=>Math.max(0,Math.round((dt(today())-dt(d))/864e5));
+function cobranca(p,lt,from){
+  const first=p.nome.split(' ')[0],g=from?from.split(' ')[0]:'';
+  let b=`Olá, ${first}!\n\nNo Plano de Ação Comercial, ${lt.length===1?'consta 1 atividade':'constam '+lt.length+' atividades'} sob sua responsabilidade com prazo vencido:\n\n`;
+  b+=lt.map(x=>`• ${x.kind==='micro'?'#'+mnum(x.i,x.k)+' '+x.x.t+' (macro: '+title(x.i)+')':'#'+x.i.n+' '+title(x.i)} — prazo ${fmt(x.d)} (há ${daysLate(x.d)} dia${daysLate(x.d)===1?'':'s'})`).join('\n');
+  b+=`\n\nPode atualizar o status no painel e me passar a nova previsão de entrega?\n\nPainel: ${PANEL}\n\nObrigado${g?',\n'+g:'!'}`;
+  return {subject:`Plano de Ação Comercial — atividades atrasadas (${fmt(today())})`,body:b}}
+function teamData(g){
+  const team=teamOf(g);return team.map(p=>{const w=workItems(p.nome,items).filter(x=>!x.done),c={late:[],week:[],next:[],sem:[]};w.forEach(x=>c[bucketOf(x)].push(x));Object.values(c).forEach(l=>l.sort(byIt));return{p,w,c}})}
+function renderTime(){
+  const G=gestoresList();
+  if(!G.length)return `<div class="sec"><h2>Nenhum gestor definido</h2><p class="empty">Abra o cadastro das pessoas na Equipe e preencha o campo “Gestores”.</p></div>`;
+  if(!G.includes(gst))gst=G.includes(me)?me:G[0];
+  const all=teamData(gst),areas=[...new Set(all.map(r=>r.p.area||'Sem área'))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  if(tArea&&!areas.includes(tArea))tArea='';
+  const rows=all.filter(r=>!tArea||(r.p.area||'Sem área')===tArea).sort((a,b)=>(a.p.area||'').localeCompare(b.p.area||'','pt-BR')||b.c.late.length-a.c.late.length||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
+  const uniq=f=>new Set(rows.flatMap(r=>r.w.filter(f).map(ikey))).size;
+  const nOpen=uniq(()=>1),nLate=uniq(x=>bucketOf(x)==='late'),nSoon=uniq(x=>okD(x.d)&&x.d>=today()&&x.d<=addD(today(),7)),nSem=uniq(x=>bucketOf(x)==='sem');
+  const withLate=rows.filter(r=>r.c.late.length);
+  const gseg=`<div class="fg">Equipe de<div class="fseg">${G.map(n=>`<button data-gst="${esc(n)}" class="${n===gst?'on':''}" aria-pressed="${n===gst}">${av(n,'sm')}${esc(n.split(' ')[0])}</button>`).join('')}</div></div>`;
+  const aseg=`<div class="fg">Área<div class="fseg"><button data-tarea="" class="${!tArea?'on':''}" aria-pressed="${!tArea}">Equipe toda</button>${areas.map(a=>`<button data-tarea="${esc(a)}" class="${a===tArea?'on':''}" aria-pressed="${a===tArea}">${esc(a)} <span class="tag">${all.filter(r=>(r.p.area||'Sem área')===a).length}</span></button>`).join('')}</div></div>`;
+  const banner=nLate?`<div class="alertb"><b>⚠ ${nLate} ${nLate>1?'demandas atrasadas':'demanda atrasada'} na equipe</b><span>${withLate.map(r=>`${esc(r.p.nome.split(' ')[0])} (${r.c.late.length})`).join(' · ')}</span><span class="tag" style="margin-left:auto">Use “Cobrar” para avisar o analista por e-mail</span></div>`:`<div class="alertb okb"><b>✓ Nenhuma demanda atrasada${tArea?' em '+esc(tArea):' na equipe'}</b><span>${nSoon?nSoon+' vencem nos próximos 7 dias':'nada vence nos próximos 7 dias'}</span></div>`;
+  const k=[['Pendentes',nOpen,''],['Atrasadas',nLate,nLate?'late':''],['Vencem em 7 dias',nSoon,nSoon?'soon':''],['Sem prazo',nSem,'']];
+  const max=Math.max(1,...rows.map(r=>r.w.length));
+  let lastA=null;
+  const trow=r=>{const p=r.p,a=p.area||'Sem área',hd=!tArea&&a!==lastA?`<div class="tgrp">${esc(a)}</div>`:'';lastA=a;
+    const lt=r.c.late,mail=lt.length&&p.email&&validEmail(p.email)?cobranca(p,lt,gst):null;
+    const cob=!lt.length?'':mail?`<a class="btn sm" href="${esc(mailHref(p.email,mail.subject,mail.body))}" target="_blank" rel="noopener">Cobrar (${lt.length})</a><button class="btn ghost sm" data-cpcob="${esc(p.nome)}" title="Copiar texto da cobrança">Copiar</button>`:`<button class="btn ghost sm" data-person="${esc(p.nome)}">Cadastrar e-mail para cobrar</button>`;
+    return hd+`<div class="trow"><div class="nm">${av(p.nome,'',1)}<span>${plink(p.nome)}<small>${esc(p.cargo||'Cargo não informado')}</small></span></div>
+    <span class="sbar">${['late','week','next','sem'].map(b=>r.c[b].length?`<i class="${b}" style="width:${r.c[b].length/max*100}%"></i>`:'').join('')}</span>
+    <span class="c">${r.w.length}</span><span class="c${lt.length?' late':''}">${lt.length}</span><span class="c" style="color:var(--soon)">${r.c.week.length}</span>
+    <span class="acts2">${cob}<button class="btn ghost sm" data-who="${esc(p.nome)}">Ver pendências</button></span></div>`};
+  const lateList=withLate.flatMap(r=>r.c.late.map(x=>({r,x}))).sort((a,b)=>a.x.d<b.x.d?-1:1);
+  return `<div class="tbar">${gseg}${aseg}</div>${banner}
+  <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">${k.map(([l,v,c])=>`<div class="kpi ${c}" style="cursor:default"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <section class="sec"><h2>Pendências por analista <small>${rows.length} pessoa${rows.length===1?'':'s'} · clique no nome para editar o cadastro</small></h2>
+  <div class="trow h"><span>Analista</span><span class="bh">Distribuição por prazo</span><span class="c" style="font:600 12px var(--ft)">Total</span><span class="c" style="font:600 12px var(--ft)">Atras.</span><span class="c" style="font:600 12px var(--ft)">Semana</span><span></span></div>
+  ${rows.map(trow).join('')||'<p class="empty">Ninguém nesta área.</p>'}
+  <div class="leg"><span><i style="background:var(--late)"></i>Atrasado</span><span><i style="background:var(--soon)"></i>Até domingo</span><span><i style="background:var(--next)"></i>Mais adiante</span><span><i style="background:var(--semc)"></i>Sem prazo</span></div></section>
+  ${lateList.length?`<section class="sec" style="margin-top:14px"><h2 class="late">Atrasos da equipe <small>${lateList.length}</small></h2>${lateList.map(({r,x})=>lnRow(x.i._id,'#'+(x.kind==='micro'?mnum(x.i,x.k):x.i.n),x.kind==='micro'?x.x.t:title(x.i),r.p.nome+' · '+(x.kind==='micro'?'micro de '+title(x.i):'macro'),'há '+daysLate(x.d)+' d · '+fmtS(x.d),1)).join('')}</section>`:''}`}
+
+/* ---------- lista ---------- */
+function microList(i){const e=E(i);return e.length?`<ul class="el">${e.map((x,k)=>`<li class="${mok(x)?'ok':''}${mlate(i,x)?' late':''}"><span>${mok(x)?'✓':MS(x)==='blq'?'!':'○'}</span><span>${fi(1)}<b>${esc(mnum(i,k))}</b> ${esc(x.t)}${MS(x)==='and'||MS(x)==='blq'?` · <span class="tag">${ST[MS(x)]}</span>`:''}</span><span>${esc(x.resp||'— sem responsável')}</span><span class="nw">${esc(fmt(x.prazo)||'sem data')}</span></li>`).join('')}</ul>`:'<p class="empty" style="padding:0">Sem micro atividades. Abra a macro para quebrar em tarefas.</p>'}
+const THEAD='<thead><tr><th>#</th><th>Macro atividade</th><th>Responsáveis</th><th>Prazo</th><th>Status</th><th>Micro</th><th></th></tr></thead>';
+function rowHtml(i){
+  const e=E(i),l=late(i),ex=expanded.has(i._id),ml=e.filter(x=>mlate(i,x)).length,r=R(i);
+  return `<tr data-open="${esc(i._id)}" tabindex="0"><td class="n">${esc(i.n)}</td><td><strong class="${T(i)?'':'warn'}">${esc(title(i))}</strong>${i.prioridade==='alta'?'<span class="badge">Alta</span>':''}<small>${esc(sortBy!=='frente'&&i.frente?i.frente+' · ':'')}${esc(i.origem||'')}</small></td><td><div style="display:flex;align-items:center;gap:6px">${avs(r)}<span>${r.length?esc(r[0].split(' ')[0])+(r.length>1?` <span class="tag">+${r.length-1}</span>`:''):'<em class="warn">Sem dono</em>'}</span></div></td><td class="nw${l?' late':''}">${esc(prazoTxt(i))}</td><td>${pill(i.status,l)}</td><td style="width:120px"><span class="nw">${e.filter(mok).length}/${e.length}</span><div class="bar" style="margin-top:6px"><i style="width:${prog(i)}%"></i></div>${ml?`<small class="late">${ml} atrasada${ml>1?'s':''}</small>`:''}</td><td style="width:46px"><button class="xp" data-exp="${esc(i._id)}" aria-expanded="${ex}" aria-label="Ver micro atividades">${ex?'−':'+'}</button></td></tr>`+
+  (ex?`<tr class="det"><td colspan="7" data-l="">${microList(i)}</td></tr>`:'')}
+const table=l=>`<table class="stack">${THEAD}<tbody>${l.map(rowHtml).join('')}</tbody></table>`;
+function sorted(list){const l=list.slice(),o={blq:0,and:1,nao:2,ok:3};
+  if(sortBy==='prazo')l.sort(byPrazo);else if(sortBy==='status')l.sort((a,b)=>(o[a.status]??2)-(o[b.status]??2)||byPrazo(a,b));else if(sortBy==='upd')l.sort((a,b)=>String(b.atualizadoEm||'').localeCompare(String(a.atualizadoEm||'')));else l.sort(byN);return l}
+function renderLista(list){
+  const bar=`<div class="vbar"><label>Ordenar por <select id="sort">${[['frente','Frente e número'],['prazo','Prazo'],['status','Status'],['upd','Última atualização']].map(([k,t])=>`<option value="${k}"${k===sortBy?' selected':''}>${t}</option>`).join('')}</select></label><button class="btn ghost sm" id="expall">${list.length&&list.every(i=>expanded.has(i._id))?'Recolher micro atividades':'Mostrar micro atividades'}</button><span style="flex:1"></span><button class="btn ghost sm" id="cptab">Copiar tabela para o Excel</button></div>`;
+  if(!list.length)return bar+emptyMsg();
+  if(sortBy!=='frente')return bar+table(sorted(list));
+  const fr=frentes(),groups=fr.map(f=>[f,list.filter(i=>i.frente===f)]).concat([['Sem frente',list.filter(i=>!fr.includes(i.frente))]]).filter(g=>g[1].length);
+  return bar+groups.map(([f,l])=>`<h2 class="gh2"><span class="dot" style="background:${frCol(f)}"></span>${esc(f)} <small>${l.length} macro${l.length>1?'s':''}</small></h2>${table(sorted(l))}`).join('')}
+
+/* ---------- quadro ---------- */
+function renderQuadro(list){
+  const drag=canWrite&&(qGroup==='status'||qGroup==='frente');
+  const card=i=>{const e=E(i),ml=e.some(x=>mlate(i,x)),r=R(i),l=late(i);return `<button class="cardx${l?' late':''}${i.status==='ok'?' ok':''}" draggable="${drag}" data-drag="${esc(i._id)}" data-open="${esc(i._id)}">${qGroup!=='frente'?`<span class="flab" style="--c:${frCol(i.frente)}">${esc(i.frente||'Sem frente')}</span>`:''}<span style="display:flex;gap:6px;align-items:center">${flag(0,1)}<span class="tag">#${esc(i.n)}</span></span><strong>${esc(title(i))}</strong>${e.length?`<div class="bar"><i style="width:${prog(i)}%"></i></div>`:''}<span class="cmeta"><span class="${l?'late':''}">◷ ${esc(prazoTxt(i))}${l?' · atrasada':''}</span>${e.length?`<span class="${ml?'late':''}">☑ ${e.filter(mok).length}/${e.length}${ml?' · micro atrasada':''}</span>`:''}${i.prioridade==='alta'?'<span class="badge">Alta</span>':''}</span><span class="cfoot">${qGroup!=='status'?pill(i.status,l):'<span></span>'}${r.length?avs(r):'<em class="warn" style="font-size:13px">Sem dono</em>'}</span></button>`};
+  let cols;
+  if(qGroup==='frente'){const fr=frentes();cols=fr.map(f=>({t:f,c:frCol(f),a:`data-fr="${esc(f)}"`,l:list.filter(i=>i.frente===f)})).filter(c=>c.l.length);const s=list.filter(i=>!fr.includes(i.frente));if(s.length)cols.push({t:'Sem frente',a:'data-fr=""',l:s})}
+  else if(qGroup==='resp'){cols=people().map(p=>({t:p,c:hue(p),a:'',l:list.filter(i=>R(i).includes(p))})).filter(c=>c.l.length);const s=list.filter(i=>noOwner(i)&&i.status!=='ok');if(s.length)cols.unshift({t:'Sem dono',c:'var(--late)',a:'',l:s})}
+  else if(qGroup==='prazo'){const t=today(),we=weekEnd(),ne=addD(we,7),o=list.filter(i=>i.status!=='ok');
+    cols=[{t:'Atrasadas',c:'var(--late)',l:o.filter(late)},{t:'Esta semana',c:'var(--soon)',l:o.filter(i=>okD(i.prazo)&&i.prazo>=t&&i.prazo<=we)},{t:'Próxima semana',c:'var(--and)',l:o.filter(i=>okD(i.prazo)&&i.prazo>we&&i.prazo<=ne)},{t:'Mais adiante',c:'var(--and)',l:o.filter(i=>okD(i.prazo)&&i.prazo>ne)},{t:'Sem prazo',c:'var(--nao)',l:o.filter(i=>!okD(i.prazo))},{t:'Concluídas',c:'var(--ok)',l:list.filter(i=>i.status==='ok')}].map(c=>({a:'',...c}))}
+  else cols=STK.map(s=>({t:ST[s],c:`var(--${s})`,a:`data-st="${s}"`,l:list.filter(i=>(i.status||'nao')===s)}));
+  const bar=`<div class="vbar"><label>Agrupar por <select id="qgrp">${[['status','Status'],['frente','Frente'],['resp','Responsável'],['prazo','Prazo']].map(([k,t])=>`<option value="${k}"${k===qGroup?' selected':''}>${t}</option>`).join('')}</select></label><span class="tag">${drag?'Arraste os cartões entre colunas para mudar '+(qGroup==='status'?'o status':'a frente')+'.':''}</span></div>`;
+  return bar+`<div class="board">${cols.map(c=>`<div class="col" ${c.a}><h3><span title="${esc(c.t)}"><span class="dot" style="background:${c.c}"></span>${esc(c.t)}</span><span class="tag">${c.l.length}</span></h3>${c.l.slice().sort(byPrazo).map(card).join('')||'<p class="empty">Nada aqui.</p>'}</div>`).join('')}</div>`}
+
+/* ---------- calendário ---------- */
+function calEvents(list){
+  const ev=[];
+  if(calShow!=='micro')list.forEach(i=>{if(okD(i.prazo))ev.push({d:i.prazo,id:i._id,num:'#'+i.n,t:title(i),who:respTxtP(i),cls:i.status==='ok'?'ok':late(i)?'late':(i.status||'nao'),kind:'Macro',st:ST[i.status]||'A iniciar'})});
+  if(calShow!=='macro')micros(list).forEach(({i,x,k})=>{if(okD(x.prazo))ev.push({d:x.prazo,id:i._id,num:'#'+mnum(i,k),t:x.t,who:x.resp||'sem responsável',cls:mok(x)?'ok':mlate(i,x)?'late':MS(x),kind:'Micro',sub:title(i),st:ST[MS(x)]})});
+  if(calShow==='tudo')list.forEach(i=>{if(okD(i.proxReuniao))ev.push({d:i.proxReuniao,id:i._id,num:'#'+i.n,t:'Reunião · '+title(i),who:respTxtP(i),cls:'meet',kind:'Reunião',st:i.cadencia||'Acompanhamento'})});
+  const o={late:0,blq:1,and:2,nao:3,meet:4,ok:5};
+  return ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(o[a.cls]??3)-(o[b.cls]??3))}
+function renderCal(list){
+  const t=today(),ev=calEvents(list),by={};ev.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
+  const m0=calM,mEnd=addD(addM(m0,1),-1),start=addD(m0,-((new Date(m0+'T12:00:00').getDay()+6)%7));
+  const inM=ev.filter(e=>e.d>=m0&&e.d<=mEnd&&e.cls!=='meet'),nl=inM.filter(e=>e.cls==='late').length;
+  const chip=e=>`<button class="ch ${esc(e.cls)}" data-open="${esc(e.id)}" title="${esc(e.kind+' '+e.num+' · '+e.t+' · '+e.who+' · '+e.st)}">${e.kind!=='Reunião'?fi(e.kind==='Micro'):''}<b>${esc(e.num)}</b> ${esc(e.t)}</button>`;
+  let cells='';
+  for(let w=start;w<=mEnd;w=addD(w,7))for(let k=0;k<7;k++){const d=addD(w,k),a=by[d]||[];
+    cells+=`<div class="cd${d.slice(0,7)!==m0.slice(0,7)?' out':''}${d===t?' hoje':''}${d===calDay?' sel':''}"><button class="cdn" data-cday="${d}" aria-label="Ver o dia ${fmt(d)}">${+d.slice(8)}</button>${a.slice(0,4).map(chip).join('')}${a.length>4?`<button class="more" data-cday="${d}">+${a.length-4} mais</button>`:''}</div>`}
+  const seg=`<div class="seg" role="group" aria-label="O que mostrar">${[['tudo','Tudo'],['macro','Macro'],['micro','Micro']].map(([k,l])=>`<button data-calm="${k}" class="${calShow===k?'on':''}" aria-pressed="${calShow===k}">${l}</button>`).join('')}</div>`;
+  const bar=`<div class="calbar"><button class="btn ghost sm" data-cal="-1" aria-label="Mês anterior">←</button><strong>${esc(mes(m0))}</strong><button class="btn ghost sm" data-cal="1" aria-label="Próximo mês">→</button>${m0!==t.slice(0,8)+'01'?'<button class="btn ghost sm" data-cal="0">Hoje</button>':''}<span class="ps">${inM.length} prazo${inM.length===1?'':'s'} no mês · <span class="${nl?'late':''}">${nl} atrasado${nl===1?'':'s'}</span></span><span style="flex:1"></span>${seg}</div>`;
+  const row=e=>lnRow(e.id,e.num,e.t,e.kind+' · '+e.who+(e.sub?' · '+e.sub:''),e.kind==='Reunião'?'Reunião':e.st,e.cls==='late');
+  let side;
+  if(calDay){const a=by[calDay]||[];side=`<section class="sec"><h2>${esc(wd(calDay))}, ${esc(fmt(calDay))} <small>${a.length}</small></h2>${a.map(row).join('')||'<p class="empty">Nenhum prazo neste dia.</p>'}<p style="margin:10px 0 0"><button class="btn ghost sm" data-cday="">Ver próximos prazos</button></p></section>`}
+  else{const lt=ev.filter(e=>e.cls==='late'),nx=ev.filter(e=>e.d>=t&&e.cls!=='ok'&&e.cls!=='late').slice(0,12);
+    side=(lt.length?`<section class="sec" style="margin-bottom:12px"><h2 class="late">Atrasados <small>${lt.length}</small></h2>${lt.map(row).join('')}</section>`:'')+`<section class="sec"><h2>Próximos prazos <small>${nx.length}</small></h2>${nx.map(e=>lnRow(e.id,e.num,e.t,fmt(e.d)+' · '+e.kind+' · '+e.who,e.kind==='Reunião'?'Reunião':e.st)).join('')||'<p class="empty">Nada pela frente.</p>'}</section>`}
+  const semP=list.filter(i=>i.status!=='ok'&&!okD(i.prazo)).length;
+  return bar+`<div class="calwrap"><div><div class="calsc"><div class="calg">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=>`<div class="cwd">${d}</div>`).join('')}${cells}</div></div>
+  <div class="leg"><span><i style="background:var(--nao-bg);border:1px solid var(--line)"></i>A iniciar</span><span><i style="background:var(--and-bg)"></i>Em andamento</span><span><i style="background:var(--blq-bg)"></i>Bloqueado</span><span><i style="background:var(--late-bg)"></i>Atrasado</span><span><i style="background:var(--ok-bg)"></i>Concluído</span><span><i style="border:1px dashed var(--mut)"></i>Reunião</span>${semP?`<span>· ${semP} macro em aberto sem prazo não aparecem aqui</span>`:''}</div></div><div>${side}</div></div>`}
+
+/* ---------- linha do tempo ---------- */
+function gantt(rows,h2,sub){
+  if(!rows.length)return `<p class="empty">Nenhuma atividade com prazo para desenhar.</p>`;
+  rows.sort((a,b)=>a.en<b.en?-1:a.en>b.en?1:0);
+  const t=today();let s=t.slice(0,8)+'01';if(rows[0].en<s)s=rows[0].en.slice(0,8)+'01';const back=addM(t,-2);if(s<back)s=back;
+  let e=rows[rows.length-1].en;const cap=addM(s,7);if(e>=cap)e=addD(cap,-1);if(e<t)e=t;
+  const end=addD(addM(e,1),-1),span=(dt(end)-dt(s))/864e5+1,pos=d=>Math.max(0,Math.min(100,(dt(d)-dt(s))/864e5/span*100));
+  let ms='',ml='';for(let m=s;m<=end;m=addM(m,1)){const a=pos(m),b=pos(addM(m,1)>end?addD(end,1):addM(m,1));ms+=`<span class="gm" style="left:${a}%;width:${b-a}%">${esc(mesC(m))}</span>`;ml+=`<span class="gm" style="left:${a}%;width:${b-a}%"></span>`}
+  const td=`<span class="today" style="left:${pos(t)}%" title="Hoje"></span>`;
+  const body=rows.map(r=>{let st=okD(r.st)?r.st:r.en;if(st>r.en)st=r.en;const a=pos(st),b=pos(addD(r.en,1));
+    return `<div class="gr" data-open="${esc(r.id)}" title="${esc(r.lab+' — prazo '+fmt(r.en))}"><div class="gl">${fi(isMicroNum(r.num))}<b>${esc(r.num)}</b>${esc(r.lab)}</div><div class="gt">${ml}${td}<span class="gb ${esc(r.cls)}" style="left:${a}%;width:${Math.max(b-a,.8)}%"></span>${okD(r.cd)?`<span class="gd" style="left:${pos(r.cd)}%" title="Concluída em ${fmt(r.cd)}"></span>`:''}</div></div>`}).join('');
+  return `<h2 class="gh2">${h2} <small>${sub}</small></h2><div class="gantt"><div class="gr gh"><div class="gl"></div><div class="gt">${ms}${td}</div></div>${body}</div>
+  <div class="leg"><span><i style="background:var(--nao);opacity:.55"></i>A iniciar</span><span><i style="background:var(--and)"></i>Em andamento</span><span><i style="background:var(--blq)"></i>Bloqueado</span><span><i style="background:var(--late)"></i>Atrasado</span><span><i style="background:var(--ok);opacity:.45"></i>Concluído (◆ data)</span><span><i style="background:var(--brand);width:2px"></i>Hoje</span></div>`}
+const macroRows=list=>list.filter(i=>okD(i.prazo)).map(i=>({id:i._id,num:'#'+i.n,lab:title(i),st:okD(i.inicio)?i.inicio:String(i.criadoEm||'').slice(0,10),en:i.prazo,cd:i.status==='ok'?i.conclusao:'',cls:i.status==='ok'?'ok':late(i)?'late':(i.status||'nao')}));
+const microRows=list=>micros(list).filter(m=>okD(m.x.prazo)).map(({i,x,k})=>({id:i._id,num:'#'+mnum(i,k),lab:x.t+' · '+title(i),st:okD(x.inicio)?x.inicio:okD(i.inicio)?i.inicio:String(i.criadoEm||'').slice(0,10),en:x.prazo,cd:mok(x)?x.conclusao:'',cls:mok(x)?'ok':mlate(i,x)?'late':MS(x)}));
+function renderCrono(list){
+  const seg=`<div class="vbar"><div class="seg"><button data-cm="macro" class="${crMode==='macro'?'on':''}" aria-pressed="${crMode==='macro'}">Macro atividades</button><button data-cm="micro" class="${crMode==='micro'?'on':''}" aria-pressed="${crMode==='micro'}">Micro atividades</button></div></div>`;
+  if(crMode==='micro'){const ms=micros(list.filter(i=>i.status!=='ok')),sem=ms.filter(m=>!mok(m.x)&&!okD(m.x.prazo));
+    return seg+gantt(microRows(list.filter(i=>i.status!=='ok')),'Micro atividades','cada barra vai até o prazo da micro')+`<section class="sec" style="margin-top:16px"><h2>Micro sem prazo <small>${sem.length}</small></h2>${sem.map(({i,x,k})=>lnRow(i._id,'#'+mnum(i,k),x.t,(x.resp||'sem responsável')+' · '+title(i),'Definir prazo')).join('')||'<p class="empty">Todas têm prazo.</p>'}</section>`}
+  const rec=list.filter(i=>i.status!=='ok'&&!okD(i.prazo)&&i.recorr).sort(byN),sem=list.filter(KF.noprazo).filter(i=>list.includes(i)).sort(byN);
+  return seg+gantt(macroRows(list),'Macro atividades','do início (ou cadastro) até o prazo')+`<div class="hgrid"><section class="sec"><h2>Macro sem prazo <small>${sem.length}</small></h2>${sem.map(i=>lnRow(i._id,'#'+i.n,title(i),respTxtP(i),'Definir prazo')).join('')||'<p class="empty">Todas têm prazo.</p>'}</section><section class="sec"><h2>Rotinas recorrentes <small>${rec.length}</small></h2>${rec.map(i=>lnRow(i._id,'#'+i.n,title(i),respTxtP(i),i.recorr)).join('')||'<p class="empty">Nenhuma.</p>'}</section></div>`}
+
+/* ---------- equipe ---------- */
+function renderEquipe(){
+  const reg=pessoas.filter(p=>p.nome),names=new Set(reg.map(p=>p.nome)),others=people().filter(n=>!names.has(n)),G=new Set(gestoresList());
+  const card=p=>{const w=workItems(p.nome,items).filter(x=>!x.done),lt=w.filter(x=>bucketOf(x)==='late').length,team=G.has(p.nome)?teamOf(p.nome).length:0;
+    return `<div class="pc"><header>${av(p.nome,'lg',1)}<div><h3>${plink(p.nome)}${p.ativo?'':' <span class="badge mu">inativo</span>'}</h3><p>${esc(p.cargo||'Cargo não informado')}</p></div></header>
+    <p>${p.email?esc(p.email)+(p.emailOk?'':'<span class="badge mu">a conferir</span>'):'<span class="warn">Sem e-mail</span>'}</p>
+    ${p.gestores.length?`<p>Gestores: ${esc(p.gestores.map(n=>n.split(' ')[0]).join(' e '))}</p>`:''}${team?`<p>Gestor(a) de ${team} pessoa${team>1?'s':''}</p>`:''}
+    <p><b style="color:var(--ink)">${w.length}</b> pendente${w.length===1?'':'s'} · <span class="${lt?'late':''}">${lt} atrasada${lt===1?'':'s'}</span></p>
+    <div class="row"><button class="btn ghost sm" data-who="${esc(p.nome)}">Ver pendências</button>${team?`<button class="btn ghost sm" data-gst="${esc(p.nome)}" data-goteam>Ver equipe</button>`:''}<button class="btn ghost sm" data-pe="${esc(p._id)}">Editar cadastro</button></div></div>`};
+  const by=(a,b)=>a.nome.localeCompare(b.nome,'pt-BR');
+  const gest=reg.filter(p=>G.has(p.nome)).sort(by),inTeam=reg.filter(p=>!G.has(p.nome)&&p.gestores.length),rest=reg.filter(p=>!G.has(p.nome)&&!p.gestores.length).sort(by);
+  const areas=[...new Set(inTeam.map(p=>p.area||'Sem área'))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const grp=(t,l,sub)=>l.length?`<h2 class="gh2">${esc(t)} <small>${sub||l.length+' pessoa'+(l.length>1?'s':'')}</small></h2><div class="pgrid">${l.map(card).join('')}</div>`:'';
+  return `<div class="vbar">${canWrite?'<button class="btn" id="pnova">+ Cadastrar pessoa</button>':''}<span class="tag">${reg.length} pessoas cadastradas · clique em qualquer nome para abrir ou criar o cadastro</span></div>
+  ${others.length?`<section class="sec" style="margin-bottom:6px"><h2>Nomes usados no plano sem cadastro <small>clique para cadastrar</small></h2><div class="unreg">${others.map(n=>`<span>${av(n,'sm',1)}${plink(n)}</span>`).join('')}</div></section>`:''}
+  ${grp('Gestão',gest)}${areas.map(a=>grp(a,inTeam.filter(p=>(p.area||'Sem área')===a).sort(by))).join('')}${grp('Outras áreas e liderança comercial',rest)}`}
+
+/* ---------- pauta ---------- */
+function pautaText(){
+  const t=today(),ws=weekStart(0),we=weekEnd(),lim=addD(t,14),open=items.filter(i=>i.status!=='ok'),ms=micros(open).filter(m=>!mok(m.x));
+  const L=(h,l)=>l.length?`\n${h}\n`+l.join('\n')+'\n':'';
+  let s=`PAUTA SEMANAL — PLANO DE AÇÃO COMERCIAL\nSemana de ${fmt(ws)} a ${fmt(we)}\n`;
+  s+=L('ATRASADAS',open.filter(late).sort(byPrazo).map(i=>`• #${i.n} ${title(i)} — ${respTxtP(i)} — prazo ${fmt(i.prazo)}`).concat(ms.filter(m=>mlate(m.i,m.x)).sort(byMP).map(({i,x,k})=>`• #${mnum(i,k)} ${x.t} — ${x.resp||'sem responsável'} — prazo ${fmt(x.prazo)}`)));
+  s+=L('VENCEM NAS PRÓXIMAS 2 SEMANAS',open.filter(i=>okD(i.prazo)&&i.prazo>=t&&i.prazo<=lim).sort(byPrazo).map(i=>`• #${i.n} ${title(i)} — ${respTxtP(i)} — ${fmt(i.prazo)}`).concat(ms.filter(({x})=>okD(x.prazo)&&x.prazo>=t&&x.prazo<=lim).sort(byMP).map(({i,x,k})=>`• #${mnum(i,k)} ${x.t} — ${x.resp||'sem responsável'} — ${fmt(x.prazo)}`)));
+  s+=L('BLOQUEADAS',open.filter(i=>i.status==='blq').map(i=>`• #${i.n} ${title(i)} — ${respTxtP(i)}`));
+  s+=L('A DIRECIONAR (sem dono ou sem prazo)',open.filter(i=>noOwner(i)||(!i.prazo&&!i.recorr)).sort(byN).map(i=>`• #${i.n} ${title(i)} — ${[noOwner(i)?'sem dono':'',!i.prazo&&!i.recorr?'sem prazo':''].filter(Boolean).join(', ')}`));
+  const wk=addD(t,-7),ups=[];items.forEach(i=>N(i).forEach(n=>{if(!n.sys&&n.d&&String(n.d).slice(0,10)>=wk)ups.push(`• #${i.n} ${title(i)}: ${n.t}`)}));
+  s+=L('ATUALIZAÇÕES DA SEMANA',ups);
+  return s+`\nPainel: ${PANEL}\n`}
+
+function emptyMsg(){return items.length?'<p class="empty">Nenhuma macro atividade com esses filtros.</p>':`<p class="empty">${loaded?'Nenhuma macro atividade cadastrada ainda.':'Carregando o plano…'}</p>`}
+const TITLES={inicio:'Plano de ação comercial',reuniao:'Reunião por pessoa',time:'Minha equipe',quadro:'Quadro',lista:'Lista de macro atividades',calendario:'Calendário de prazos',cronograma:'Linha do tempo',equipe:'Equipe'};
+function renderMain(){
+  document.querySelectorAll('.nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===view&&!(view==='reuniao'&&me&&who===me)));
+  const mel=$('.nav a[data-me]');mel.classList.toggle('on',view==='reuniao'&&!!me&&who===me);
+  $('#h1').textContent=TITLES[view];
+  const ft=['quadro','lista','calendario','cronograma'].includes(view);$('#tools').hidden=!ft;
+  const act=[flt.p,flt.st&&ST[flt.st],flt.fr,flt.q&&'“'+flt.q+'”'].filter(Boolean);$('#fsum').textContent=act.length?'Filtrando: '+act.join(' · '):'Sem filtros';
+  $('#fk').innerHTML=ft&&flt.k?`<span class="fchip">${esc(KL[flt.k]||flt.k)}<button class="x" data-clrk aria-label="Limpar filtro">×</button></span>`:'';
+  const list=items.filter(match);
+  const r={inicio:renderInicio,reuniao:renderReuniao,time:renderTime,lista:renderLista,quadro:renderQuadro,calendario:renderCal,cronograma:renderCrono,equipe:renderEquipe}[view];
+  $('#main').innerHTML=!items.length&&view!=='equipe'?emptyMsg():ft?r(list):r();
+}
+function render(){renderFilters();renderMain()}
+
+/* ---------- exportação ---------- */
+function reportHtml(){
+  const list=items.filter(match).sort(byN),t=today(),e=s=>esc(s);
+  const css='body{font:14px/1.5 Arial,Helvetica,sans-serif;color:#1c2025;max-width:980px;margin:32px auto;padding:0 20px}h1{font-size:28px;margin:0;border-top:8px solid #0b6670;padding-top:14px}h2{font-size:19px;border-bottom:2px solid #1c2025;padding-bottom:4px;margin-top:34px}table{width:100%;border-collapse:collapse;margin:6px 0}td,th{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left;vertical-align:top}th{font-size:12px;color:#666;font-weight:normal}.late{color:#c4223a;font-weight:bold}.ks{display:flex;flex-wrap:wrap;gap:8px 34px;margin:18px 0}.ks b{font-size:30px;display:block;line-height:1.1}.m{color:#666;font-size:12px}.a{page-break-inside:avoid;border-top:1px solid #1c2025;padding-top:8px;margin-top:18px}.a h3{margin:0 0 4px;font-size:16px}.g{display:grid;grid-template-columns:150px 1fr;gap:2px 12px;margin:6px 0}.g span{color:#666}.p{white-space:pre-wrap;margin:0}ul{margin:4px 0;padding-left:0;list-style:none}';
+  const ms=micros(list.filter(i=>i.status!=='ok'));
+  const kp=[['Macro atividades',list.length],['Em andamento',list.filter(i=>i.status==='and').length],['Macro atrasadas',list.filter(late).length],['Micro abertas',ms.filter(m=>!mok(m.x)).length],['Micro atrasadas',ms.filter(m=>mlate(m.i,m.x)).length],['Macro concluídas',list.filter(i=>i.status==='ok').length]];
+  const stTxt=i=>(ST[i.status]||'A iniciar')+(late(i)?' · atrasada':'');
+  const dated=list.filter(i=>i.status!=='ok'&&okD(i.prazo)).sort(byPrazo),mdated=ms.filter(m=>!mok(m.x)&&okD(m.x.prazo)).sort(byMP);
+  const fr=frentes(),groups=fr.map(f=>[f,list.filter(i=>i.frente===f)]).concat([['Sem frente',list.filter(i=>!fr.includes(i.frente))]]).filter(g=>g[1].length);
+  const row=(l,v)=>v?`<span>${l}</span><p class="p">${e(v)}</p>`:'';
+  const block=i=>`<div class="a"><h3>#${e(i.n)} ${e(title(i))}</h3><div class="g">${row('Responsáveis',respTxtP(i))}${row('Status',stTxt(i))}${row('Início',fmt(i.inicio))}${row('Prazo',i.prazo?fmt(i.prazo):(i.recorr||'A definir'))}${row('Conclusão',i.status==='ok'?fmt(i.conclusao):'')}${row('Contexto / objetivo',i.desc)}${row('Próximos passos',i.passos)}${row('Pontos de atenção',i.riscos)}${row('Como medir o sucesso',i.indicador)}</div>`+
+    (E(i).length?`<b>Micro atividades (${E(i).filter(mok).length}/${E(i).length})</b><table><tr><th>#</th><th>Micro atividade</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr>${E(i).map((x,k)=>`<tr${mlate(i,x)?' class="late"':''}><td>${e(mnum(i,k))}</td><td>${e(x.t)}</td><td>${e(x.resp||'—')}</td><td>${fmt(x.prazo)||'—'}</td><td>${ST[MS(x)]}</td></tr>`).join('')}</table>`:'')+
+    (N(i).filter(n=>!n.sys).length?`<b>Últimas atualizações</b><ul>${N(i).filter(n=>!n.sys).slice(-5).reverse().map(n=>`<li><span class="m">${e(fmtDT(n.d))}</span> ${e(n.t)}</li>`).join('')}</ul>`:'')+`</div>`;
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plano de ação comercial — ${fmt(t)}</title><style>${css}</style></head><body>
+<h1>Plano de ação comercial</h1><p class="m">Relatório gerado em ${e(fmtDT(new Date().toISOString()))}</p>
+<div class="ks">${kp.map(([l,v])=>`<div><b${/atrasadas/.test(l)&&v?' class="late"':''}>${v}</b><span class="m">${l}</span></div>`).join('')}</div>
+<h2>Prazos das macro atividades</h2>${dated.length?`<table><tr><th>Prazo</th><th>#</th><th>Macro atividade</th><th>Responsáveis</th><th>Status</th><th>Micro</th></tr>${dated.map(i=>`<tr${late(i)?' class="late"':''}><td>${fmt(i.prazo)}</td><td>${e(i.n)}</td><td>${e(title(i))}</td><td>${e(respTxtP(i))}</td><td>${e(stTxt(i))}</td><td>${E(i).filter(mok).length}/${E(i).length}</td></tr>`).join('')}</table>`:'<p class="m">Nenhuma.</p>'}
+<h2>Prazos das micro atividades</h2>${mdated.length?`<table><tr><th>Prazo</th><th>#</th><th>Micro atividade</th><th>Responsável</th><th>Macro</th><th>Status</th></tr>${mdated.map(({i,x,k})=>`<tr${mlate(i,x)?' class="late"':''}><td>${fmt(x.prazo)}</td><td>${e(mnum(i,k))}</td><td>${e(x.t)}</td><td>${e(x.resp||'—')}</td><td>${e(title(i))}</td><td>${ST[MS(x)]}</td></tr>`).join('')}</table>`:'<p class="m">Nenhuma micro em aberto com prazo.</p>'}
+${groups.map(([f,l])=>`<h2>${e(f)}</h2>${l.map(block).join('')}`).join('')}
+</body></html>`}
+function csv(){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const h=['Tipo','#','Frente','Macro atividade','Micro atividade','Responsáveis','Status','Início','Prazo','Recorrência','Conclusão','Atrasada','Contexto','Próximos passos','Pontos de atenção','Indicador','Última atualização'];
+  const rows=[];items.filter(match).sort(byN).forEach(i=>{rows.push(['Macro',i.n,i.frente,title(i),'',R(i).join(', '),ST[i.status]||'',fmt(i.inicio),fmt(i.prazo),i.recorr||'',i.status==='ok'?fmt(i.conclusao):'',late(i)?'Sim':'',i.desc||'',i.passos||'',i.riscos||'',i.indicador||'',fmtDT(i.atualizadoEm)]);
+    E(i).forEach((x,k)=>rows.push(['Micro',mnum(i,k),i.frente,title(i),x.t,x.resp||'',ST[MS(x)],fmt(x.inicio),fmt(x.prazo),'',fmt(x.conclusao),mlate(i,x)?'Sim':'','','','','','']))});
+  return [h,...rows].map(r=>r.map(q).join(';')).join('\r\n')}
+async function baixar(kind){
+  if(!dl)return;const t=today();
+  try{if(kind==='html')await dl.save({filename:`plano-acao-comercial-${t}.html`,data:reportHtml()});else await dl.save({filename:`plano-acao-comercial-${t}.csv`,data:'﻿'+csv()});toast('Arquivo salvo.')}
+  catch(e){if(e&&e.code==='declined')return;toast('Não foi possível baixar: '+((e&&e.message)||'erro'))}}
+$('#bxh').onclick=()=>baixar('html');$('#bxc').onclick=()=>baixar('csv');
+
+/* ---------- gravação ---------- */
+const chains={},pend={};
+function save(id,patch,redraw){
+  const it=items.find(x=>x._id===id);if(!it||!canWrite||!db)return;
+  const p=pend[id];if(p){clearTimeout(p.tm);delete pend[id];patch={...p.patch,...patch}}
+  if(!Object.keys(patch).length)return;
+  patch.atualizadoEm=new Date().toISOString();Object.assign(it,patch);renderMain();if(redraw&&openId)renderDrawer();
+  chains[id]=(chains[id]||Promise.resolve()).then(()=>db.doc('acoes/'+id).update(patch)).catch(e=>{if(e&&e.code==='invalid_argument'){canWrite=false;render()}toast('Não foi possível salvar: '+((e&&e.message)||'erro'))});
+}
+function schedule(id,patch){const it=items.find(x=>x._id===id);if(!it||!canWrite)return;Object.assign(it,patch);const p=pend[id]||(pend[id]={patch:{}});Object.assign(p.patch,patch);clearTimeout(p.tm);p.tm=setTimeout(()=>save(id,{}),800)}
+const flushAll=()=>Object.keys(pend).forEach(id=>save(id,{}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
+const note=(t,sys)=>({d:new Date().toISOString(),t,by:myId||'',...(sys?{sys:true}:{})});
+const sysNote=(i,t)=>[...N(i).slice(-199),note(t,true)];
+function setStatus(id,v){
+  const i=items.find(x=>x._id===id);if(!i||(i.status||'nao')===v)return;const old=i.status||'nao',p={status:v};
+  if(v==='ok'&&!okD(i.conclusao))p.conclusao=today();if(v!=='ok'&&old==='ok')p.conclusao='';
+  if(v!=='ok'&&old!=='ok'&&okD(i.conclusao))p.conclusao='';
+  p.notas=sysNote(i,`Status da macro: ${ST[old]||old} → ${ST[v]}`);save(id,p,id===openId);
+  if(v==='ok')toast(`#${i.n} concluída.`)}
+function macroDate(id,v){const i=items.find(x=>x._id===id);if(!i||(i.prazo||'')===v)return;const p={prazo:v};if(okD(i.prazo))p.notas=sysNote(i,`Prazo da macro alterado: ${fmt(i.prazo)} → ${fmt(v)||'sem data'}`);save(id,p,id===openId)}
+function microStatus(id,k,v){
+  const i=items.find(x=>x._id===id);if(!i)return;const e=E(i).map(x=>({...x}));if(!e[k])return;const old=MS(e[k]);if(old===v)return;
+  e[k].st=v;e[k].ok=v==='ok';if(v==='ok'&&!okD(e[k].conclusao))e[k].conclusao=today();if(v!=='ok')e[k].conclusao='';
+  let notas=sysNote(i,`Micro ${mnum(i,k)} (${e[k].t}): ${ST[old]} → ${ST[v]}`);const p={entregaveis:e};
+  if((v==='and'||v==='ok')&&(i.status||'nao')==='nao'){p.status='and';notas=[...notas,note('Macro passou para Em andamento automaticamente (micro em execução).',true)]}
+  p.notas=notas;save(id,p,id===openId);
+  if(v==='ok'&&e.every(mok)&&i.status!=='ok')toast(`Todas as micro de #${i.n} concluídas. Conclua a macro quando fizer sentido.`)}
+function microDate(id,k,v){const i=items.find(x=>x._id===id);if(!i)return;const e=E(i).map(x=>({...x}));if(!e[k]||(e[k].prazo||'')===v)return;const old=e[k].prazo;e[k].prazo=v;const p={entregaveis:e};if(okD(old))p.notas=sysNote(i,`Prazo da micro ${mnum(i,k)} alterado: ${fmt(old)} → ${fmt(v)||'sem data'}`);save(id,p,id===openId)}
+function addMicro(id,t,resp,prazo){const i=items.find(x=>x._id===id);if(!i||!t)return;save(id,{entregaveis:[...E(i),{t,st:'nao',ok:false,resp:resp||'',prazo:prazo||'',conclusao:''}]},id===openId);toast(`Micro adicionada em #${i.n}.`)}
+function savePessoa(id,patch){
+  if(!canWrite||!db)return;const p=pessoas.find(x=>x._id===id);if(p)Object.assign(p,patch);patch.atualizadoEm=new Date().toISOString();
+  chains['p:'+id]=(chains['p:'+id]||Promise.resolve()).then(()=>db.doc('pessoas/'+id).update(patch)).catch(e=>toast('Não foi possível salvar o cadastro: '+((e&&e.message)||'erro')));render()}
+function renameEverywhere(oldN,newN){if(!oldN||!newN||oldN===newN)return 0;let c=0;
+  items.forEach(i=>{const r=R(i),e=E(i);if(r.includes(oldN)||e.some(x=>x.resp===oldN)){c++;save(i._id,{resp:r.map(x=>x===oldN?newN:x),entregaveis:e.map(x=>x.resp===oldN?{...x,resp:newN}:x)})}});
+  pessoas.forEach(p=>{if(p.gestores.includes(oldN))savePessoa(p._id,{gestores:p.gestores.map(x=>x===oldN?newN:x)})});if(gst===oldN)gst=newN;
+  if(who===oldN)who=newN;if(me===oldN){me=newN;try{localStorage.setItem('pac-me',me)}catch(e){}}return c}
+async function newPessoa(nome){
+  if(!canWrite||!db)return;const ref=db.collection('pessoas').doc(),now=new Date().toISOString();
+  const d={nome:nome||'',cargo:'',area:'',email:'',emailOk:false,ativo:true,gestores:[],criadoEm:now,atualizadoEm:now};
+  pessoas.push(P({...d,_id:ref.id}));render();openDr(ref.id,true,'pessoa');
+  try{await ref.set(d)}catch(e){toast('Não foi possível cadastrar: '+((e&&e.message)||'erro'))}}
+
+function openPerson(n){const p=pByName(n);if(p){openDr(p._id,false,'pessoa');return}if(!canWrite){toast('Sua conta não tem permissão de edição neste painel.');return}newPessoa(n)}
+/* ---------- painel lateral ---------- */
+const dr=$('#dr');
+const cur=()=>items.find(x=>x._id===openId),curP=()=>pessoas.find(x=>x._id===openId);
+function blurDr(){const a=document.activeElement;if(a&&dr.contains(a)&&a.blur)a.blur()}
+function openDr(id,focusTitle,mode){blurDr();flushAll();drMode=mode||'acao';openId=id;delArm=false;renderDrawer();dr.classList.add('on');$('#scrim').classList.add('on');dr.scrollTop=0;
+  setTimeout(()=>{if(focusTitle){const t=dr.querySelector('[data-focus]');t&&(t.focus(),t.select&&t.select())}else $('#cls')?.focus()},60)}
+function closeDr(){blurDr();flushAll();openId=null;dr.classList.remove('on');$('#scrim').classList.remove('on')}
+function sel(attr,opts,v,blank){return `<select ${attr}>${blank!=null?`<option value="">${blank}</option>`:''}${opts.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
+function renderDrawer(){
+  if(drMode==='pessoa')return renderDrPessoa();
+  const i=cur();if(!i){closeDr();return}
+  const d=canWrite?'':' disabled',e=E(i),notas=N(i).slice().reverse(),st=i.status||'nao',r=R(i);
+  const ta=(f,lab,ph,rows)=>`<label>${lab}<textarea data-f="${f}" data-t="1" rows="${rows||2}" placeholder="${ph}"${d}>${esc(i[f])}</textarea></label>`;
+  const lk=/^https:\/\//.test(i.link||'')?`<a class="tag" href="${esc(i.link)}" target="_blank" rel="noopener">Abrir documento ↗</a>`:'';
+  const pv=p=>p&&p.email&&validEmail(p.email);
+  const emails=[...new Set([...r,...e.map(x=>x.resp).filter(Boolean)].map(n=>pByName(n)).filter(pv).map(p=>p.email))];
+  const mt=`Macro atividade #${i.n}: ${title(i)}\nPrazo: ${i.prazo?fmt(i.prazo):(i.recorr||'a definir')} · Status: ${ST[st]}\nResponsáveis: ${respTxtP(i)}\n${i.passos?'\nPróximos passos: '+i.passos+'\n':''}\nMICRO ATIVIDADES\n${e.map((x,k)=>`• #${mnum(i,k)} ${x.t} — ${x.resp||'sem responsável'} — prazo ${fmt(x.prazo)||'a definir'} — ${ST[MS(x)]}`).join('\n')||'(nenhuma)'}\n\nPainel: ${PANEL}`;
+  const warns=[];
+  if(st!=='ok'&&okD(i.conclusao))warns.push(`<div class="alert">A data de conclusão (${fmt(i.conclusao)}) está preenchida, mas a macro não está concluída. Era o prazo?${canWrite?' <button class="btn ghost sm" data-fixc>Usar como prazo</button>':''}</div>`);
+  if(st==='nao'&&e.some(x=>MS(x)!=='nao'))warns.push(`<div class="alert">Já há micro atividade em andamento ou concluída.${canWrite?' <button class="btn ghost sm" data-setand>Marcar macro em andamento</button>':''}</div>`);
+  if(st!=='ok'&&e.length&&e.every(mok))warns.push(`<div class="alert">Todas as micro atividades estão concluídas.${canWrite?' <button class="btn ghost sm" data-setok>Concluir macro</button>':''}</div>`);
+  dr.innerHTML=`<div class="hd"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${flag(0)}#${esc(i.n)} · ${esc(i.origem||'')}${i.criadoEm?' · criada em '+esc(fmt(String(i.criadoEm).slice(0,10))):''}</span><button class="x" id="cls" aria-label="Fechar">✕</button></div>
+  <textarea class="ttl" data-f="titulo" data-t="1" data-focus rows="2" placeholder="Nome da macro atividade"${d}>${esc(T(i))}</textarea>${warns.join('')}
+  <div class="g">
+    <label>Status${sel(`data-f="status"${d}`,STK.map(k=>[k,ST[k]]),st)}</label>
+    <label>Prazo<input type="date" data-f="prazo" value="${esc(i.prazo)}"${d}${late(i)?' style="border-color:var(--late);color:var(--late)"':''}></label>
+    ${st==='ok'?`<label>Concluída em<input type="date" data-f="conclusao" value="${esc(i.conclusao)}"${d}></label>`:`<label>Prioridade${sel(`data-f="prioridade"${d}`,[['alta','Alta'],['media','Média'],['baixa','Baixa']],i.prioridade||'media')}</label>`}
+    <label>Frente<input data-f="frente" data-t="1" list="dl-f" value="${esc(i.frente)}"${d}></label>
+    <label>Início<input type="date" data-f="inicio" value="${esc(i.inicio)}"${d}></label>
+    <label>Rotina${sel(`data-f="recorr"${d}`,CAD.map(c=>[c,c]),i.recorr||'','Não recorrente')}</label>
+    ${st==='ok'?`<label>Prioridade${sel(`data-f="prioridade"${d}`,[['alta','Alta'],['media','Média'],['baixa','Baixa']],i.prioridade||'media')}</label>`:''}
+    <label>Acompanhamento${sel(`data-f="cadencia"${d}`,CAD.map(c=>[c,c]),i.cadencia||'','A definir')}</label>
+    <label>Próxima reunião<input type="date" data-f="proxReuniao" value="${esc(i.proxReuniao)}"${d}></label>
+  </div>
+  <div class="blk"><h4><span>Responsáveis</span><span>o 1º da lista é o dono</span></h4><div class="chips">${r.map((p,k)=>`<span class="chip">${av(p,'sm',1)}${plink(p)}${k===0?' <span class="badge b">dono</span>':''}${pByName(p)?'':' <em>não cadastrado</em>'}${canWrite&&k>0?`<button class="x" data-rdono="${k}" aria-label="Tornar ${esc(p)} o dono" title="Tornar dono">↑</button>`:''}${canWrite?`<button class="x" data-rr="${k}" aria-label="Remover ${esc(p)}">×</button>`:''}</span>`).join('')||'<span class="warn">Ninguém definido</span>'}</div>
+    ${canWrite?`<div class="row"><input id="nr" list="dl-p" placeholder="Nome do responsável"><button class="btn ghost" id="addr">Adicionar</button></div>`:''}
+    ${emails.length?`<div class="row" style="margin-top:8px"><a class="btn ghost sm" href="${esc(mailHref(emails.join(','),'Plano de Ação — #'+i.n+' '+title(i),mt))}" target="_blank" rel="noopener">E-mail aos envolvidos (${emails.length})</a></div>`:''}</div>
+  <div class="blk"><h4><span style="display:flex;align-items:center;gap:8px">${flag(1,1)}Micro atividades</span><span>${e.filter(mok).length}/${e.length} concluídas</span></h4>
+    ${e.map((x,k)=>{const after=okD(x.prazo)&&okD(i.prazo)&&x.prazo>i.prazo;return `<div class="ent${mok(x)?' done':''}${mlate(i,x)?' late':''}"><input class="t" type="text" data-et="${k}" value="${esc(x.t)}"${d} aria-label="Micro ${esc(mnum(i,k))}">${sel(`data-es="${k}" aria-label="Status da micro"${d}`,STK.map(s=>[s,ST[s]]),MS(x))}<input data-eresp="${k}" list="dl-p" value="${esc(x.resp)}" placeholder="Responsável"${d}><input class="d" type="date" data-ed="${k}" value="${esc(x.prazo)}"${d} aria-label="Prazo da micro">${canWrite?`<button class="x" data-er="${k}" aria-label="Remover micro">×</button>`:'<span></span>'}${after?'<small class="w">O prazo desta micro passa do prazo da macro.</small>':''}</div>`}).join('')||'<p class="empty">Nenhuma micro atividade. Quebre a macro em tarefas com dono e prazo.</p>'}
+    ${canWrite?`<div class="newent"><input id="ne" placeholder="Nova micro atividade"><input id="ner" list="dl-p" placeholder="Responsável"><input type="date" id="ned" aria-label="Prazo da micro"></div><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn ghost" id="adde">Adicionar micro</button></div>`:''}</div>
+  <div class="blk"><h4><span>Atualizações e histórico</span></h4>
+    ${canWrite?`<textarea id="nn" rows="2" placeholder="O que avançou, o que foi decidido, o que trava…"></textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" id="addn">Registrar atualização</button></div>`:''}
+    ${notas.map(n=>`<div class="note${n.sys?' sys':''}">${esc(n.t)}<small>${esc(fmtDT(n.d))}${n.by?` · <span data-uid="${esc(n.by)}"></span>`:''}</small></div>`).join('')||'<p class="empty">Sem registros ainda.</p>'}</div>
+  <div class="blk"><h4><span>Detalhamento</span></h4>
+    ${ta('desc','Contexto / objetivo','Por que essa macro existe e o que precisa resolver',3)}${ta('passos','Próximos passos','O que será feito a seguir, por quem',2)}${ta('riscos','Pontos de atenção / dependências','O que pode travar, de quem dependemos',2)}${ta('indicador','Como medir o sucesso','Ex.: 100% dos 10 maiores clientes com Quinta cadastrado',2)}
+    <label>Link do documento (https)<input data-f="link" data-t="1" value="${esc(i.link)}" placeholder="https://…"${d}></label>${lk}</div>
+  ${canWrite?`<div class="blk" style="border-top:1px solid var(--line);padding-top:14px"><button class="btn ${delArm?'danger':'ghost'}" id="del">${delArm?'Confirmar exclusão desta macro':'Excluir macro atividade'}</button></div>`:''}`;
+  const ids=[...new Set(notas.map(n=>n.by).filter(x=>typeof x==='string'&&x))];
+  if(ids.length&&user&&user.profiles)user.profiles(ids).then(ps=>{dr.querySelectorAll('[data-uid]').forEach(s=>{s.textContent=(ps&&ps[s.dataset.uid]&&ps[s.dataset.uid].name)||'Alguém do time'})}).catch(()=>{});
+}
+function renderDrPessoa(){
+  const p=curP();if(!p){closeDr();return}
+  const d=canWrite?'':' disabled',w=workItems(p.nome,items).filter(x=>!x.done).sort(byIt);
+  dr.innerHTML=`<div class="hd"><span>Cadastro de pessoa</span><button class="x" id="cls" aria-label="Fechar">✕</button></div>
+  <input class="ttl" data-pf="nome" data-focus value="${esc(p.nome)}" placeholder="Nome completo"${d}>
+  <div class="g" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label>Cargo<input data-pf="cargo" value="${esc(p.cargo)}" placeholder="Ex.: Gerente SP/RJ"${d}></label>
+    <label>Área / regional<input data-pf="area" list="dl-a" value="${esc(p.area)}" placeholder="Ex.: Pricing"${d}></label>
+    <label style="grid-column:1/-1">E-mail<input type="email" data-pf="email" value="${esc(p.email)}" placeholder="nome.sobrenome@zanlorenzi.com.br"${d}></label></div>
+  <div class="blk"><h4><span>Gestores</span><span>quem acompanha as pendências desta pessoa</span></h4><div class="chips">${p.gestores.map((g,k)=>`<span class="chip">${av(g,'sm')}${esc(g)}${canWrite?`<button class="x" data-rg="${k}" aria-label="Remover ${esc(g)}">×</button>`:''}</span>`).join('')||'<span class="tag">Nenhum gestor definido</span>'}</div>
+    ${canWrite?`<div class="row"><input id="ng" list="dl-p" placeholder="Nome do gestor"><button class="btn ghost" id="addg">Adicionar</button></div>`:''}</div>
+  <div class="blk" style="display:flex;flex-direction:column;gap:10px">
+    <label class="ckl"><input type="checkbox" data-pf="emailOk"${p.emailOk?' checked':''}${d}> E-mail conferido</label>
+    <label class="ckl"><input type="checkbox" data-pf="ativo"${p.ativo?' checked':''}${d}> Ativo (aparece na lista de responsáveis)</label>
+    ${p.email&&!validEmail(p.email)?'<span class="warn" style="font-size:14px">Esse e-mail parece incompleto.</span>':''}</div>
+  <div class="blk"><h4><span>Pendências</span><span>${w.length}</span></h4>${w.map(x=>lnRow(x.i._id,'#'+(x.kind==='micro'?mnum(x.i,x.k):x.i.n),x.kind==='micro'?x.x.t:title(x.i),(x.kind==='micro'?'Micro de '+title(x.i):'Macro')+' · '+ST[x.st],okD(x.d)?fmt(x.d):'Sem prazo',itLate(x))).join('')||'<p class="empty">Nenhuma pendência em aberto.</p>'}</div>
+  <p class="tag" style="margin-top:16px;font-weight:400">Ao mudar o nome, ele é atualizado também nas macro e micro atividades em que a pessoa aparece.</p>
+  ${canWrite?`<div class="blk" style="border-top:1px solid var(--line);padding-top:14px"><button class="btn ${delArm?'danger':'ghost'}" id="pdel">${delArm?'Confirmar exclusão do cadastro':'Excluir cadastro'}</button></div>`:''}`}
+dr.addEventListener('input',ev=>{
+  if(drMode!=='acao')return;const t=ev.target,i=cur();if(!i)return;
+  if(t.dataset.f&&t.dataset.t){schedule(i._id,{[t.dataset.f]:t.value});return}
+  if(t.dataset.et!=null||t.dataset.eresp!=null){const e=E(i).map(x=>({...x}));if(t.dataset.et!=null)e[+t.dataset.et].t=t.value;else e[+t.dataset.eresp].resp=t.value.trim();schedule(i._id,{entregaveis:e})}});
+dr.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(drMode==='pessoa'){const p=curP();if(!p||!t.dataset.pf)return;const f=t.dataset.pf;
+    if(f==='emailOk'||f==='ativo'){savePessoa(p._id,{[f]:t.checked});renderDrawer();return}
+    let v=t.value.trim();if(f==='email')v=v.toLowerCase();
+    if(f==='nome'){if(!v){t.value=p.nome;return}if(v!==p.nome&&pessoas.some(x=>x.nome===v&&x._id!==p._id)){toast('Já existe uma pessoa com esse nome.');t.value=p.nome;return}const old=p.nome;savePessoa(p._id,{nome:v});const c=renameEverywhere(old,v);if(c)toast(`Nome atualizado em ${c} macro atividade${c>1?'s':''}.`)}
+    else if(f==='email')savePessoa(p._id,{email:v,emailOk:false});else savePessoa(p._id,{[f]:v});
+    renderDrawer();return}
+  const i=cur();if(!i)return;
+  if(t.dataset.eresp!=null){const e=E(i).map(x=>({...x})),k=+t.dataset.eresp,v=canon(t.value);e[k].resp=v;t.value=v;save(i._id,{entregaveis:e});return}
+  if(t.dataset.t||t.dataset.et!=null){save(i._id,{});return}
+  if(t.dataset.es!=null){microStatus(i._id,+t.dataset.es,t.value);return}
+  if(t.dataset.ed!=null){microDate(i._id,+t.dataset.ed,t.value);return}
+  const f=t.dataset.f;if(!f)return;
+  if(f==='status'){setStatus(i._id,t.value);return}
+  if(f==='prazo'){macroDate(i._id,t.value);return}
+  save(i._id,{[f]:t.value},f==='conclusao'||f==='recorr')});
+dr.addEventListener('click',ev=>{
+  const pp=ev.target.closest('[data-person]');if(pp){openPerson(pp.dataset.person);return}
+  const lr=ev.target.closest('.ln[data-open]');if(lr){openDr(lr.dataset.open);return}
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.id==='cls')return closeDr();
+  if(drMode==='pessoa'){const p=curP();if(!p)return;
+    if(b.dataset.rg!=null){const g=p.gestores.slice();g.splice(+b.dataset.rg,1);savePessoa(p._id,{gestores:g});renderDrawer();return}
+    if(b.id==='addg'){const v=canon($('#ng').value);if(v&&v!==p.nome&&!p.gestores.includes(v)){savePessoa(p._id,{gestores:[...p.gestores,v]});renderDrawer()}return}
+    if(b.id==='pdel'){if(!delArm){delArm=true;renderDrawer();return}const id=p._id;closeDr();pessoas=pessoas.filter(x=>x._id!==id);render();db.doc('pessoas/'+id).delete().catch(()=>toast('Não foi possível excluir.'))}return}
+  const i=cur();if(!i)return;
+  if(b.dataset.rr!=null){const r=R(i).slice();r.splice(+b.dataset.rr,1);save(i._id,{resp:r},true)}
+  else if(b.dataset.rdono!=null){const r=R(i).slice(),[x]=r.splice(+b.dataset.rdono,1);r.unshift(x);save(i._id,{resp:r,notas:sysNote(i,`${x} passou a ser o dono da macro.`)},true)}
+  else if(b.id==='addr'){const v=canon($('#nr').value);if(v&&!R(i).some(x=>nk(x)===nk(v)))save(i._id,{resp:[...R(i),v]},true)}
+  else if(b.dataset.er!=null){const e=E(i).slice();e.splice(+b.dataset.er,1);save(i._id,{entregaveis:e},true)}
+  else if(b.id==='adde'){const v=$('#ne').value.trim();if(v)addMicro(i._id,v,canon($('#ner').value),$('#ned').value)}
+  else if(b.id==='addn'){const v=$('#nn').value.trim();if(v)save(i._id,{notas:[...N(i).slice(-199),note(v)]},true)}
+  else if(b.hasAttribute('data-fixc')){save(i._id,{prazo:i.conclusao,conclusao:'',notas:sysNote(i,`Data ${fmt(i.conclusao)} movida de conclusão para prazo.`)},true)}
+  else if(b.hasAttribute('data-setand'))setStatus(i._id,'and');
+  else if(b.hasAttribute('data-setok'))setStatus(i._id,'ok');
+  else if(b.id==='del'){if(!delArm){delArm=true;renderDrawer();return}const id=i._id;delete pend[id];closeDr();items=items.filter(x=>x._id!==id);render();db.doc('acoes/'+id).delete().catch(()=>toast('Não foi possível excluir.'))}});
+dr.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&['nr','ne','ner','ng'].includes(ev.target.id)){ev.preventDefault();$(ev.target.id==='nr'?'#addr':ev.target.id==='ng'?'#addg':'#adde').click()}});
+$('#scrim').onclick=closeDr;
+
+/* ---------- eventos principais ---------- */
+function setWho(n){who=n;try{localStorage.setItem('pac-who',n)}catch(e){}}
+function step(d){const names=people(),order=(workItems(NONE,items).length?[NONE]:[]).concat(names),k=order.indexOf(who)+d;if(k>=0&&k<order.length){setWho(order[k]);renderMain();document.querySelector('.pchip.on')?.scrollIntoView({block:'nearest',inline:'center'})}}
+function togglePres(){pres=!pres;document.body.classList.toggle('pres',pres);try{if(pres)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}catch(e){}renderMain()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&pres){pres=false;document.body.classList.remove('pres');renderMain()}});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'){if(openId)closeDr();else if(pres)togglePres();return}
+  if(view==='reuniao'&&!openId&&!/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){ev.preventDefault();step(ev.key==='ArrowLeft'?-1:1)}});
+$('#q').addEventListener('input',ev=>{flt.q=ev.target.value;renderMain()});
+$('#ffr').onchange=e=>{flt.fr=e.target.value;renderMain()};
+$('#fp').onchange=e=>{flt.p=e.target.value;renderMain()};
+$('#fst').addEventListener('click',ev=>{const b=ev.target.closest('[data-fst]');if(!b)return;flt.st=b.dataset.fst;renderFilters();renderMain()});
+$('#fclr').onclick=()=>{flt.q='';flt.fr='';flt.p='';flt.st='';flt.k='';$('#q').value='';renderFilters();renderMain()};
+const setMin=v=>{fMin=v;$('#fcard').classList.toggle('min',v);$('#ftog').setAttribute('aria-expanded',!v)};
+$('#ftog').onclick=()=>{setMin(!fMin);try{localStorage.setItem('pac-fmin',fMin?'1':'0')}catch(e){}renderMain()};
+try{setMin(localStorage.getItem('pac-fmin')==='1')}catch(e){}
+$('#fk').addEventListener('click',ev=>{if(ev.target.closest('[data-clrk]')){flt.k='';renderMain()}});
+$('#me').onchange=e=>{me=e.target.value;try{localStorage.setItem('pac-me',me)}catch(x){}if(me){setWho(me);go('reuniao')}else renderMain()};
+document.querySelector('.nav a[data-me]').addEventListener('click',ev=>{if(!me){ev.preventDefault();toast('Escolha seu nome em “Visualizar como”, no topo do menu.');$('#me').focus();return}setWho(me);if(view==='reuniao'){ev.preventDefault();renderMain()}});
+document.querySelectorAll('.nav a[data-v]').forEach(a=>a.addEventListener('click',()=>{flt.k=''}));
+const main=$('#main');
+main.addEventListener('change',ev=>{const t=ev.target;
+  if(t.id==='qgrp'){qGroup=t.value;try{localStorage.setItem('pac-qg',qGroup)}catch(e){}renderMain();return}
+  if(t.id==='sort'){sortBy=t.value;try{localStorage.setItem('pac-sort',sortBy)}catch(e){}renderMain();return}
+  if(t.hasAttribute('data-date')){t.dataset.k!=null?microDate(t.dataset.id,+t.dataset.k,t.value):macroDate(t.dataset.id,t.value);return}
+  if(t.hasAttribute('data-st')){t.dataset.k!=null?microStatus(t.dataset.id,+t.dataset.k,t.value):setStatus(t.dataset.id,t.value);return}});
+main.addEventListener('click',async ev=>{
+  const T_=s=>ev.target.closest(s);let b;
+  if(b=T_('[data-person]')){openPerson(b.dataset.person);return}
+  if(b=T_('[data-goteam]')){gst=b.dataset.gst;tArea='';go('time');return}
+  if(b=T_('[data-gst]')){gst=b.dataset.gst;try{localStorage.setItem('pac-gst',gst)}catch(e){}renderMain();return}
+  if(b=T_('[data-tarea]')){tArea=b.dataset.tarea;renderMain();return}
+  if(b=T_('[data-cpcob]')){const p=pByName(b.dataset.cpcob),r=teamData(gst).find(x=>x.p.nome===b.dataset.cpcob);if(p&&r){const m=cobranca(p,r.c.late,gst);try{await navigator.clipboard.writeText(m.subject+'\n\n'+m.body);toast('Cobrança copiada. Cole no e-mail ou WhatsApp.')}catch(e){toast('Não foi possível copiar neste navegador.')}}return}
+  if(b=T_('[data-done]')){if(!canWrite)return;const id=b.dataset.id,on=b.classList.contains('on');if(b.dataset.k!=null)microStatus(id,+b.dataset.k,on?'and':'ok');else setStatus(id,on?'and':'ok');return}
+  if(b=T_('[data-go]')){const k=b.dataset.go;go('lista',k==='open'?'open':k);return}
+  if(b=T_('[data-health]')){const k=b.dataset.health;if(k==='mnoresp'){setWho(NONE);go('reuniao')}else if(k==='unreg')go('equipe');else go('lista',k);return}
+  if(b=T_('[data-who]')){setWho(b.dataset.who);if(view==='reuniao'){renderMain();document.querySelector('.pchip.on')?.scrollIntoView({block:'nearest',inline:'center'})}else go('reuniao');return}
+  if(b=T_('[data-step]')){step(+b.dataset.step);return}
+  if(T_('#pres')){togglePres();return}
+  if(T_('#cpp')){const m=personText(who,workItems(who,items));try{await navigator.clipboard.writeText(m.subject+'\n\n'+m.body);toast('Resumo copiado. Cole no e-mail ou WhatsApp.')}catch(e){toast('Não foi possível copiar neste navegador.')}return}
+  if(T_('#qago')){const id=$('#qam').value,t=$('#qat').value.trim();if(!t){$('#qat').focus();toast('Descreva a micro atividade.');return}addMicro(id,t,who===NONE?'':who,$('#qad').value);return}
+  if(b=T_('[data-exp]')){const id=b.dataset.exp;expanded.has(id)?expanded.delete(id):expanded.add(id);renderMain();return}
+  if(b=T_('[data-cm]')){crMode=b.dataset.cm;renderMain();return}
+  if(b=T_('[data-cal]')){calM=b.dataset.cal==='0'?today().slice(0,8)+'01':addM(calM,+b.dataset.cal);calDay='';renderMain();return}
+  if(b=T_('[data-calm]')){calShow=b.dataset.calm;renderMain();return}
+  if(b=T_('[data-cday]')){const d=b.dataset.cday;calDay=calDay===d?'':d;renderMain();return}
+  if(T_('#pnova')){newPessoa('');return}
+  if(b=T_('[data-pnew]')){newPessoa(b.dataset.pnew);return}
+  if(b=T_('[data-pe]')){openDr(b.dataset.pe,false,'pessoa');return}
+  if(T_('a[href^="mailto:"]')){toast('Abrindo seu e-mail… Se nada abrir, use “Copiar resumo”.');return}
+  if(T_('#expall')){const l=items.filter(match),all=l.every(i=>expanded.has(i._id));l.forEach(i=>all?expanded.delete(i._id):expanded.add(i._id));renderMain();return}
+  if(T_('#cppauta')){const s=pautaText();try{await navigator.clipboard.writeText(s);toast('Pauta copiada. Cole no e-mail ou WhatsApp.')}catch(e){const c=$('#cp');c.style.display='block';c.value=s;c.select();toast('Selecione e copie o texto abaixo.')}return}
+  if(T_('#cptab')){const l=sorted(items.filter(match)),cl=v=>String(v??'').replace(/\s+/g,' '),rows=['Tipo\t#\tFrente\tMacro\tMicro\tResponsáveis\tInício\tPrazo\tConclusão\tStatus'];l.forEach(i=>{rows.push(['Macro',i.n,i.frente,title(i),'',R(i).join(', '),fmt(i.inicio),i.prazo?fmt(i.prazo):(i.recorr||''),i.status==='ok'?fmt(i.conclusao):'',ST[i.status]||''].map(cl).join('\t'));E(i).forEach((x,k)=>rows.push(['Micro',mnum(i,k),i.frente,title(i),x.t,x.resp||'','',fmt(x.prazo),fmt(x.conclusao),ST[MS(x)]].map(cl).join('\t')))});try{await navigator.clipboard.writeText(rows.join('\n'));toast('Tabela copiada. Cole no Excel.')}catch(e){toast('Não foi possível copiar neste navegador.')}return}
+  if(T_('input,select,textarea,label,a'))return;
+  const r=T_('[data-open]');if(r)openDr(r.dataset.open)});
+main.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('tr[data-open]'))openDr(ev.target.dataset.open);if(ev.key==='Enter'&&ev.target.id==='qat'){ev.preventDefault();$('#qago')?.click()}});
+main.addEventListener('dragstart',ev=>{const c=ev.target.closest('[data-drag]');if(c)ev.dataTransfer.setData('text/plain',c.dataset.drag)});
+main.addEventListener('dragover',ev=>{const c=ev.target.closest('.col');if(c&&canWrite&&(c.dataset.st||c.dataset.fr!=null)){ev.preventDefault();c.classList.add('over')}});
+main.addEventListener('dragleave',ev=>{const c=ev.target.closest('.col');if(c)c.classList.remove('over')});
+main.addEventListener('drop',ev=>{const c=ev.target.closest('.col');if(!c)return;ev.preventDefault();c.classList.remove('over');const id=ev.dataTransfer.getData('text/plain');if(c.dataset.st)setStatus(id,c.dataset.st);else if(c.dataset.fr!=null){const i=items.find(x=>x._id===id);if(i&&(i.frente||'')!==c.dataset.fr)save(id,{frente:c.dataset.fr})}});
+$('#nova').onclick=async()=>{
+  if(!canWrite||!db)return;const n=items.reduce((m,i)=>Math.max(m,+i.n||0),0)+1,ref=db.collection('acoes').doc(),now=new Date().toISOString();
+  const d={n,titulo:'',frente:flt.fr||'',origem:'Nova demanda',desc:'',passos:'',riscos:'',indicador:'',link:'',resp:me?[me]:[],inicio:today(),prazo:'',conclusao:'',recorr:'',status:'nao',prioridade:'media',cadencia:'',proxReuniao:'',entregaveis:[],notas:[],criadoEm:now,atualizadoEm:now};
+  items.push({...d,_id:ref.id});render();openDr(ref.id,true);
+  try{await ref.set(d)}catch(e){toast('Não foi possível criar: '+((e&&e.message)||'erro'))}};
+try{const s=localStorage.getItem('pac-sort');if(s)sortBy=s;const g=localStorage.getItem('pac-qg');if(g)qGroup=g;me=localStorage.getItem('pac-me')||'';who=localStorage.getItem('pac-who')||'';gst=localStorage.getItem('pac-gst')||''}catch(e){}
+const side=$('#side');let mini=false;try{mini=localStorage.getItem('pac-side')==='1'}catch(e){}
+const setMini=v=>{mini=v;side.classList.toggle('mini',v);const c=$('#colapsa');c.title=c.ariaLabel=v?'Expandir menu lateral':'Recolher menu lateral'};setMini(mini);
+$('#colapsa').onclick=()=>{setMini(!mini);try{localStorage.setItem('pac-side',mini?'1':'0')}catch(e){}};
+let theme='';try{theme=localStorage.getItem('pac-theme')||''}catch(e){}
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){if(theme)document.documentElement.dataset.theme=theme;else delete document.documentElement.dataset.theme;const eff=theme||document.documentElement.dataset.theme||(mq.matches?'dark':'light');document.querySelectorAll('[data-th]').forEach(b=>{b.classList.toggle('on',b.dataset.th===eff);b.setAttribute('aria-pressed',b.dataset.th===eff)})}
+mq.addEventListener?.('change',applyTheme);applyTheme();
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{theme=b.dataset.th;try{localStorage.setItem('pac-theme',theme)}catch(e){}applyTheme()});
+function route(){let h=location.hash.slice(1);h=ALIAS[h]||h;view=VIEWS.includes(h)?h:'inicio';closeDr();window.scrollTo(0,0);renderMain()}
+window.addEventListener('hashchange',route);
+route();
+
+/* ---------- dados ---------- */
+let local=false;
+function localDb(S){
+  const KEY='pac-local-db-v1';let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!st||!st.acoes){st={acoes:{},pessoas:{}};S.acoes.forEach(o=>{const {_id,...d}=o;st.acoes[_id]=d});S.pessoas.forEach(o=>{const {_id,...d}=o;st.pessoas[_id]=d})}
+  const subs={},persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+  const emit=c=>{const docs=Object.entries(st[c]||{}).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))}));(subs[c]||[]).forEach(cb=>cb({metadata:{fromCache:false},docs}))};
+  let seq=0;
+  return {collection:c=>({onSnapshot:cb=>{(subs[c]=subs[c]||[]).push(cb);setTimeout(()=>emit(c),0);return()=>{}},doc:()=>{const id='l'+Date.now().toString(36)+(++seq);return{id,set:async d=>{(st[c]=st[c]||{})[id]=JSON.parse(JSON.stringify(d));persist();emit(c)}}}}),
+    doc:p=>{const [c,id]=p.split('/');return{update:async patch=>{if(!st[c]||!st[c][id])throw new Error('registro não encontrado');Object.assign(st[c][id],JSON.parse(JSON.stringify(patch)));persist();setTimeout(()=>emit(c),0)},delete:async()=>{if(st[c])delete st[c][id];persist();emit(c)}}}}}
+let lArm=false;
+$('#lreset').onclick=()=>{if(!lArm){lArm=true;$('#lreset').textContent='Clique de novo para confirmar';setTimeout(()=>{lArm=false;$('#lreset').textContent='Desfazer alterações locais'},4000);return}try{localStorage.removeItem('pac-local-db-v1')}catch(e){}location.reload()};
+(async()=>{
+  const timer=window.__pacT=setTimeout(()=>{if(!loaded)setSync('Os dados ainda não responderam. Verifique a conexão.',true)},10000);
+  if(!window.claude||!claude.use){clearTimeout(timer);const S={"pessoas": [{"_id": "p-adailton-sousa", "area": "SP/RJ", "ativo": true, "cargo": "Gerente SP/RJ", "email": "adailton.sousa@zanlorenzi.com.br", "emailOk": false, "nome": "Adailton Sousa"}, {"_id": "p-andre-muller", "area": "Inteligência de Mercado", "ativo": true, "cargo": "Analista de Inteligência de Mercado", "email": "andre.muller@zanlorenzi.com.br", "emailOk": false, "nome": "André Muller", "gestores": ["Rodrigo Opalinski", "Gabriela Pratto"]}, {"_id": "p-ariel-walter", "area": "SUL/CO", "ativo": true, "cargo": "Gerente SUL/CO", "email": "ariel.walter@zanlorenzi.com.br", "emailOk": false, "nome": "Ariel Walter"}, {"_id": "p-daniela-carvalho", "area": "Saudáveis", "ativo": true, "cargo": "Gerente de Saudáveis", "email": "daniela.carvalho@zanlorenzi.com.br", "emailOk": false, "nome": "Daniela Carvalho"}, {"_id": "p-debora-batista", "area": "Trade", "ativo": true, "cargo": "", "email": "debora.batista@zanlorenzi.com.br", "emailOk": false, "nome": "Debora Batista"}, {"_id": "p-deivis-manzano", "area": "Pricing", "ativo": true, "cargo": "Analista de Pricing", "email": "deivis.manzano@zanlorenzi.com.br", "emailOk": false, "nome": "Deivis Manzano", "gestores": ["Rodrigo Opalinski", "Gabriela Pratto"]}, {"_id": "p-edson-martins", "area": "Diretoria", "ativo": true, "cargo": "COO", "email": "edson.martins@zanlorenzi.com.br", "emailOk": false, "nome": "Edson Martins"}, {"_id": "p-fabricio-amaral", "area": "MG/ES", "ativo": true, "cargo": "Gerente MG/ES", "email": "fabricio.amaral@zanlorenzi.com.br", "emailOk": false, "nome": "Fabricio Amaral"}, {"_id": "p-gabriela-pratto", "area": "Gestão IM, Pricing e Adm de Vendas", "ativo": true, "cargo": "Gestora de Inteligência de Mercado, Pricing e Adm de Vendas", "email": "gabriela.pratto@zanlorenzi.com.br", "emailOk": true, "nome": "Gabriela Pratto"}, {"_id": "p-marcos-stopassole", "area": "Distribuição", "ativo": true, "cargo": "Gerente de Distribuição", "email": "marcos.stopassole@zanlorenzi.com.br", "emailOk": false, "nome": "Marcos Stopassole"}, {"_id": "p-rene", "area": "SP", "ativo": true, "cargo": "Executivo Atacadão e Assaí SP", "email": "", "emailOk": false, "nome": "Rene"}, {"_id": "p-richarles-lemes", "area": "MG/ES", "ativo": true, "cargo": "Coordenador MG/ES", "email": "richarles.lemes@zanlorenzi.com.br", "emailOk": false, "nome": "Richarles Lemes"}, {"_id": "p-rodrigo-opalinski", "area": "Gestão IM, Pricing e Adm de Vendas", "ativo": true, "cargo": "Gestor de Inteligência de Mercado, Pricing e Adm de Vendas", "email": "rodrigo.opalinski@zanlorenzi.com.br", "emailOk": false, "nome": "Rodrigo Opalinski"}, {"_id": "p-thiago-pereira", "nome": "Thiago Pereira", "cargo": "Analista de Pricing", "area": "Pricing", "email": "", "emailOk": false, "ativo": true, "gestores": ["Rodrigo Opalinski", "Gabriela Pratto"]}, {"_id": "p-ricardo-augusto", "nome": "Ricardo Augusto", "cargo": "Analista de Inteligência de Mercado", "area": "Inteligência de Mercado", "email": "", "emailOk": false, "ativo": true, "gestores": ["Rodrigo Opalinski", "Gabriela Pratto"]}, {"_id": "p-sarah-fideles", "nome": "Sarah Fideles", "cargo": "Analista de Inteligência de Mercado", "area": "Inteligência de Mercado", "email": "", "emailOk": false, "ativo": true, "gestores": ["Rodrigo Opalinski", "Gabriela Pratto"]}, {"_id": "p-beatriz-ferreira", "nome": "Beatriz Ferreira", "cargo": "Analista Comercial", "area": "Adm de Vendas", "email": "", "emailOk": false, "ativo": true, "gestores": ["Rodrigo Opalinski", "Gabriela Pratto"]}, {"_id": "p-claudete-kapp", "nome": "Claudete Kapp", "cargo": "Analista Comercial", "area": "Adm de Vendas", "email": "", "emailOk": false, "ativo": true, "gestores": ["Rodrigo Opalinski", "Gabriela Pratto"]}, {"_id": "p-fabiana-silva", "nome": "Fabiana Silva", "cargo": "Analista Comercial", "area": "Adm de Vendas", "email": "", "emailOk": false, "ativo": true, "gestores": ["Rodrigo Opalinski", "Gabriela Pratto"]}, {"_id": "p-kelly-rodrigues", "nome": "Kelly Rodrigues", "cargo": "Analista Comercial", "area": "Adm de Vendas", "email": "", "emailOk": false, "ativo": true, "gestores": ["Rodrigo Opalinski", "Gabriela Pratto"]}], "acoes": [{"_id": "0jyl8quhw5znzse75bnw", "atualizadoEm": "2026-12-04T17:13:23.455Z", "cadencia": "", "conclusao": "2026-12-31", "criadoEm": "2026-12-04T17:13:00.086Z", "desc": "", "entregaveis": [], "frente": "", "indicador": "", "inicio": "2026-12-04", "link": "", "n": 32, "notas": [], "origem": "Nova demanda", "passos": "", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Thiago Pereira"], "riscos": "", "status": "nao", "titulo": "Tabelas de preços - "}, {"_id": "a01", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Foco em sucos na linha cartonada 180 ml (nova máquina de 15M unidades a partir de fev/2027).", "entregaveis": [{"ok": false, "prazo": "", "t": "Material de margem por SKU enviado ao time comercial"}], "frente": "Portfólio e preço", "n": 1, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2026-12-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["André Muller"], "status": "nao", "titulo": "Material de margem por SKU para o time comercial"}, {"_id": "a03", "atualizadoEm": "2026-12-04T16:49:18.196Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Nos moldes do Funil de Execução de Lançamentos. Transição do volume do Seleção para o Quinta 1 L, preço 10% abaixo do Pergola.\nNo momento de colocar pedido para o cliente, venceu os 30 dias da data da ultima justificativa, necessário inserir o status de cadastro. Fantasia UF.", "entregaveis": [{"ok": false, "prazo": "", "t": "App publicado com os cadastros do Quinta nos clientes com VCL 750"}], "frente": "Portfólio e preço", "n": 3, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2026-12-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["André Muller", "Deivis Manzano"], "status": "nao", "titulo": "App de acompanhamento dos cadastros do Quinta onde há VCL / foco VCL Seleção"}, {"_id": "a04", "atualizadoEm": "2026-12-02T18:23:53.917Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Partir dos 10 maiores clientes, verificar cadastro e definir com o trade como executar (clientes e visitas). Batalha naval Quinta × Seleção.", "entregaveis": [{"ok": true, "prazo": "", "t": "Cadastro verificado nos 10 maiores clientes"}, {"ok": false, "prazo": "", "t": "Plano de execução definido com o trade"}, {"ok": false, "prazo": "", "t": "Batalha naval Quinta × Seleção"}], "frente": "Portfólio e preço", "n": 4, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2026-11-23", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Rodrigo Opalinski"], "status": "nao", "titulo": "Estratégia Quinta: 10 maiores clientes e cadastros"}, {"_id": "a05", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "Mensal", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Usar a base de clientes de vinho como referência. Acompanhamento mensal.", "entregaveis": [{"ok": false, "prazo": "", "t": "Batalha naval montada com a base de clientes de vinho"}], "frente": "Lançamentos", "n": 5, "notas": [], "origem": "Ata 23/11/2026", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "Mensal", "resp": ["André Muller"], "status": "nao", "titulo": "Batalha naval de lançamentos com a base de clientes"}, {"_id": "a06", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "Semanal", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Frentes: MG/ES clientes com VCL (ref. 46 positivações); SUL/CO latas, frisantes e Quinta rosé; SP/RJ clientes com suco de uva.", "entregaveis": [{"ok": false, "prazo": "", "t": "Levantar com o time as dificuldades para vender os lançamentos"}, {"ok": false, "prazo": "", "t": "Acompanhamento semanal das positivações por regional"}], "frente": "Lançamentos", "n": 6, "notas": [], "origem": "Ata 23/11/2026", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "Semanal", "resp": ["Deivis Manzano", "André Muller"], "status": "nao", "titulo": "Cobrança dos cadastros e positivações dos lançamentos (meta R$ 30M em 2027)"}, {"_id": "a07", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Lunae a R$ 25,70 contra R$ 29,90 do nosso produto. Encaminhamento: adequar o preço em SP para R$ 24,90.", "entregaveis": [{"ok": false, "prazo": "", "t": "Preço SP ajustado para R$ 24,90"}], "frente": "Portfólio e preço", "n": 7, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2026-12-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Gabriela Pratto"], "status": "nao", "titulo": "Revisar precificação dos frisantes em SP"}, {"_id": "a08", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "", "entregaveis": [{"ok": false, "prazo": "", "t": "Dashboard de visitas apresentado ao time"}], "frente": "Visitas e execução", "n": 8, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2026-12-04", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Deivis Manzano"], "status": "nao", "titulo": "Apresentar dashboard de visitas (portal novo)"}, {"_id": "a09", "atualizadoEm": "2026-12-04T17:04:23.903Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Visitas abertas até dezembro; a partir de jan/2027 roteiros mensais obrigatórios com acompanhamento diário.\n* Vendedor/coordenador da distribuição - será obrigatória a ponderada do distribuidor. \n* Bloquear app de no terceiro dia util a agenda do mês não estiver cadastrada. \n* Agenda de visita tem que ser cadastrada e aprovada pelo superior. Vendedor, executivo e coordenador de distribuição.", "entregaveis": [{"ok": false, "prazo": "", "t": "Justificativa para não cumprimento, poucas visitas ou tempo longo no cliente"}, {"ok": false, "prazo": "", "t": "CNPJs dos clientes dos distribuidores na ferramenta"}, {"ok": false, "prazo": "", "t": "Ponderada de cada distribuidor nos roteiros"}, {"ok": false, "prazo": "", "t": "Produtos cadastrados por cliente com ruptura item a item"}], "frente": "Visitas e execução", "n": 9, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2027-01-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Gabriela Pratto", "Deivis Manzano", "Ricardo Augusto"], "status": "nao", "titulo": "Melhorias na ferramenta de visitas"}, {"_id": "a10", "atualizadoEm": "2026-12-04T17:06:53.999Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Poucas perguntas-chave para saber se a loja está saudável.", "entregaveis": [{"ok": false, "prazo": "", "t": "Perguntas-chave: ruptura, preço, posicionamento, ponto extra, refrigerado"}, {"ok": false, "prazo": "", "t": "Fotos obrigatórias de sucos, água de coco e vinhos"}, {"ok": false, "prazo": "", "t": "Definir os setores que recebem as informações"}], "frente": "Visitas e execução", "n": 10, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2027-01-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Gabriela Pratto", "Deivis Manzano", "Ricardo Augusto"], "status": "nao", "titulo": "Auditoria de loja e fotos obrigatórias no check-out"}, {"_id": "a11", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Gerentes e coordenadores respondem por fazer visitas e agendas funcionarem.", "entregaveis": [{"ok": false, "prazo": "", "t": "Roteiros de janeiro/2027 cadastrados"}], "frente": "Visitas e execução", "n": 11, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2027-01-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Gerentes e coordenadores"], "status": "nao", "titulo": "Implantar roteiros mensais obrigatórios"}, {"_id": "a12", "atualizadoEm": "2026-12-04T17:11:07.553Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Pontos extras, disposição física e comparação frente aos concorrentes.", "entregaveis": [{"ok": false, "prazo": "", "t": "Definir frequência da avaliação (diária ou semanal)"}, {"ok": false, "prazo": "", "t": "Modelo de análise de qualidade dos PDVs"}], "frente": "Visitas e execução", "n": 12, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2027-01-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Gabriela Pratto", "Deivis Manzano", "Ricardo Augusto"], "status": "nao", "titulo": "Avaliação da rota e análise de qualidade dos PDVs"}, {"_id": "a13", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "Mensal", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Trade com foco de 2% de investimento na viabilidade de roteiro.", "entregaveis": [{"ok": false, "prazo": "", "t": "Reunião mensal com promotores"}, {"ok": false, "prazo": "", "t": "Aumento da participação do trade em SC"}, {"ok": false, "prazo": "", "t": "Plano Verão alinhado com o Edson"}], "frente": "Trade", "n": 13, "notas": [], "origem": "Ata 23/11/2026", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "Mensal", "resp": ["Ariel Walter", "Debora Batista", "Edson Martins"], "status": "nao", "titulo": "Trade SUL/CO: promotores, SC e Plano Verão"}, {"_id": "a14", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Meta MC sai da variável; entra cumprimento de roteiro (10%) para coordenadores e promotores.", "entregaveis": [{"ok": false, "prazo": "", "t": "Indicadores revisados e alinhados aos números do comercial"}], "frente": "Trade", "n": 14, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2026-12-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Debora Batista", "André Muller"], "status": "nao", "titulo": "Revisão dos indicadores da variável do trade"}, {"_id": "a15", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Prazo na ata: 2027. Cuidado com o produto quando a degustação envolver mais de um item.", "entregaveis": [{"ok": false, "prazo": "", "t": "Calendário de degustações 2027"}], "frente": "Trade", "n": 15, "notas": [], "origem": "Ata 23/11/2026", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Trade", "Comercial"], "status": "nao", "titulo": "Degustações: branco, rosé, Quinta, espumantes e frisantes"}, {"_id": "a16", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Comitê de campanhas.", "entregaveis": [{"ok": false, "prazo": "", "t": "4 campanhas trimestrais estruturadas"}, {"ok": false, "prazo": "", "t": "Mínimos de venda por vendedor definidos"}], "frente": "Campanhas e variáveis", "n": 16, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2026-12-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Daniela Carvalho", "Adailton Sousa", "Rodrigo Opalinski", "Fabricio Amaral"], "status": "nao", "titulo": "Estruturar as 4 campanhas trimestrais e mínimos por vendedor"}, {"_id": "a17", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Comitê de variáveis. Para distribuidores, sellout = 70% da variável.", "entregaveis": [{"ok": false, "prazo": "", "t": "Modelo de variáveis aprovado"}, {"ok": false, "prazo": "", "t": "Variável de distribuidor com sellout = 70%"}], "frente": "Campanhas e variáveis", "n": 17, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2026-12-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Ariel Walter", "Gabriela Pratto", "Rodrigo Opalinski", "Marcos Stopassole"], "status": "nao", "titulo": "Estruturar as variáveis"}, {"_id": "a18", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "Semanal", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Jurupinga: Adailton · Seleção: Fabricio · Quinta: Ariel · Lançamentos: Daniela. Incluído nos acompanhamentos semanais.", "entregaveis": [], "frente": "Campanhas e variáveis", "n": 18, "notas": [], "origem": "Ata 23/11/2026", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "Semanal", "resp": ["Adailton Sousa", "Fabricio Amaral", "Ariel Walter", "Daniela Carvalho"], "status": "nao", "titulo": "Acompanhamento das categorias pelos padrinhos"}, {"_id": "a19", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "Semanal", "criadoEm": "2026-12-01T13:40:00Z", "desc": "São necessárias 17 carretas para fechar o plano. Monitoramento semanal.", "entregaveis": [{"ok": false, "prazo": "", "t": "Lista de clientes em queda vs. 2025"}, {"ok": false, "prazo": "", "t": "17 carretas fechadas"}], "frente": "Plano Mendoza", "n": 19, "notas": [], "origem": "Ata 23/11/2026", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "Semanal", "resp": [], "status": "nao", "titulo": "Plano Mendoza: recuperar clientes em queda vs. ano passado"}, {"_id": "a20", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "", "entregaveis": [], "frente": "Plano Mendoza", "n": 20, "notas": [], "origem": "Ata 23/11/2026", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "Diário", "resp": ["Rodrigo Opalinski", "André Muller"], "status": "nao", "titulo": "Acompanhar as carretas da campanha Toro no WhatsApp"}, {"_id": "a21", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Forecast 2027: ~+10% em preço (novos impostos, dólar) e ~+10% em volume para manter o EBITDA de 2026.", "entregaveis": [{"ok": false, "prazo": "", "t": "Regras para saudáveis"}, {"ok": false, "prazo": "", "t": "Regras para alcoólicos"}, {"ok": false, "prazo": "", "t": "Range de preço por UF"}], "frente": "Forecast e frete", "n": 21, "notas": [], "origem": "Ata 23/11/2026", "prazo": "2027-01-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Gabriela Pratto", "Rodrigo Opalinski"], "status": "nao", "titulo": "Política de frete FOB"}, {"_id": "a22", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Conduzido por Gabriela e Edson. Próximo passo: criação do projeto.", "entregaveis": [{"ok": false, "prazo": "", "t": "Criação do projeto: escopo, cronograma e equipe"}], "frente": "Projetos estratégicos", "n": 22, "notas": [], "origem": "Ata 23/11/2026 + nova demanda", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Gabriela Pratto", "Edson Martins"], "status": "nao", "titulo": "Projeto Go to Market"}, {"_id": "a23", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "", "entregaveis": [], "frente": "Portfólio e preço", "n": 23, "notas": [], "origem": "Ata 23/11/2026", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Gabriela Pratto"], "status": "nao", "titulo": "Tabelas de preço"}, {"_id": "a24", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "", "entregaveis": [], "frente": "Projetos estratégicos", "n": 24, "notas": [], "origem": "Ata 23/11/2026", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Inteligência de Mercado"], "status": "nao", "titulo": "Viabilidade de vendedores e executivos"}, {"_id": "a25", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "", "entregaveis": [], "frente": "Controles e painéis", "n": 25, "notas": [], "origem": "Nova demanda", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": [], "status": "nao", "titulo": "Controle de investimentos"}, {"_id": "a26", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "", "entregaveis": [], "frente": "Controles e painéis", "n": 26, "notas": [], "origem": "Nova demanda", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": [], "status": "nao", "titulo": "Controle de visitas"}, {"_id": "a27", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "", "entregaveis": [], "frente": "Controles e painéis", "n": 27, "notas": [], "origem": "Nova demanda", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": [], "status": "nao", "titulo": "Painel de distribuidores"}, {"_id": "a28", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "Entender como direcionar o preenchimento do funil no portal.", "entregaveis": [{"ok": false, "prazo": "", "t": "Definir como direcionar o preenchimento do funil no portal"}], "frente": "Controles e painéis", "n": 28, "notas": [], "origem": "Nova demanda", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": [], "status": "nao", "titulo": "Funil de vendas: cadastro de produtos por cliente"}, {"_id": "a29", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "A verba de distribuição passa a ter aprovação interna, com auditoria de todas as comprovações. Nada passa sem auditoria.", "entregaveis": [{"ok": false, "prazo": "", "t": "Fluxo de aprovação interna definido"}, {"ok": false, "prazo": "", "t": "Processo de auditoria das comprovações"}], "frente": "Controles e painéis", "n": 29, "notas": [], "origem": "Nova demanda", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": [], "status": "nao", "titulo": "Verba de distribuição com aprovação interna e auditoria"}, {"_id": "a30", "atualizadoEm": "2026-12-01T13:40:00Z", "cadencia": "", "criadoEm": "2026-12-01T13:40:00Z", "desc": "", "entregaveis": [{"ok": false, "prazo": "", "t": "Modelo de apresentação padrão"}], "frente": "Projetos estratégicos", "n": 30, "notas": [], "origem": "Nova demanda", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": [], "status": "nao", "titulo": "Apresentação padrão"}, {"_id": "a33-painel-viabilidade-trade-mkt", "atualizadoEm": "2026-12-04T17:30:00Z", "cadencia": "", "conclusao": "", "criadoEm": "2026-12-04T17:30:00Z", "desc": "Painel para acompanhar a viabilidade do Trade Marketing. Referência da ata de 23/11: viabilidade de roteiro com foco em 2% de investimento em trade.", "entregaveis": [], "frente": "Trade", "indicador": "", "inicio": "2026-12-04", "link": "", "n": 33, "notas": [], "origem": "Nova demanda", "passos": "", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["André Muller"], "riscos": "", "status": "nao", "titulo": "Painel de viabilidade do Trade Mkt"}, {"_id": "a34-reembolso-despesas-automatico", "atualizadoEm": "2026-12-04T17:40:00Z", "cadencia": "", "conclusao": "", "criadoEm": "2026-12-04T17:40:00Z", "desc": "Automatizar o reembolso de despesas.", "entregaveis": [], "frente": "Controles e painéis", "indicador": "", "inicio": "2026-12-04", "link": "", "n": 34, "notas": [], "origem": "Nova demanda", "passos": "", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Beatriz Ferreira"], "riscos": "", "status": "nao", "titulo": "Reembolso de despesas de maneira automática"}, {"_id": "a35-sac-portal-vendedor", "atualizadoEm": "2026-12-04T17:40:00Z", "cadencia": "", "conclusao": "", "criadoEm": "2026-12-04T17:40:00Z", "desc": "Os SACs passam a ser direcionados direto no portal do vendedor.", "entregaveis": [], "frente": "Controles e painéis", "indicador": "", "inicio": "2026-12-04", "link": "", "n": 35, "notas": [], "origem": "Nova demanda", "passos": "", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": [], "riscos": "", "status": "nao", "titulo": "SAC: direcionamento dos SACs direto no portal do vendedor"}, {"_id": "a36-devolucoes-refaturamento", "atualizadoEm": "2026-12-04T17:50:00Z", "cadencia": "", "conclusao": "", "criadoEm": "2026-12-04T17:50:00Z", "desc": "Projeto para tratar devoluções e refaturamento. Previsto para janeiro/2027.", "entregaveis": [], "frente": "Projetos estratégicos", "indicador": "", "inicio": "2026-12-04", "link": "", "n": 36, "notas": [], "origem": "Nova demanda", "passos": "", "prazo": "2027-01-31", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Beatriz Ferreira", "Rodrigo Opalinski"], "riscos": "", "status": "nao", "titulo": "Projeto de devoluções / refaturamento"}, {"_id": "a37-iso9001", "atualizadoEm": "2026-12-04T18:10:00Z", "cadencia": "", "conclusao": "", "criadoEm": "2026-12-04T18:10:00Z", "desc": "Entrega da ISO 9001 até 21/12/2026.", "entregaveis": [], "frente": "Projetos estratégicos", "indicador": "", "inicio": "2026-12-04", "link": "", "n": 37, "notas": [], "origem": "Nova demanda", "passos": "", "prazo": "2026-12-21", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Beatriz Ferreira"], "riscos": "", "status": "nao", "titulo": "ISO 9001"}, {"_id": "a38-mercado-livre", "atualizadoEm": "2026-12-04T18:20:00Z", "cadencia": "", "conclusao": "", "criadoEm": "2026-12-04T18:20:00Z", "desc": "", "entregaveis": [], "frente": "Projetos estratégicos", "indicador": "", "inicio": "2026-12-04", "link": "", "n": 38, "notas": [], "origem": "Nova demanda", "passos": "", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Sarah Fideles"], "riscos": "", "status": "nao", "titulo": "Projeto Mercado Livre"}, {"_id": "a39-projeto-nordeste", "atualizadoEm": "2026-12-04T18:30:00Z", "cadencia": "", "conclusao": "", "criadoEm": "2026-12-04T18:30:00Z", "desc": "", "entregaveis": [], "frente": "Projetos estratégicos", "indicador": "", "inicio": "2026-12-04", "link": "", "n": 39, "notas": [], "origem": "Nova demanda", "passos": "", "prazo": "", "prioridade": "media", "proxReuniao": "", "recorr": "", "resp": ["Rodrigo Opalinski", "Gabriela Pratto", "André Muller"], "riscos": "", "status": "nao", "titulo": "Projeto Nordeste"}, {"_id": "g7jma3jyst0dneg3xqjn", "atualizadoEm": "2026-12-04T18:40:00Z", "cadencia": "", "criadoEm": "2026-12-04T16:41:19.786Z", "desc": "Criação do pedido de vendas dentro do aplicativo.\n\nTela de postagem de pedidos — escopo:\n• Pedidos\n• Regras comerciais\n\nPassos básicos:\n1. Entra no cliente\n2. Olha o histórico dos pedidos e o status\n3. Vê o limite de crédito total e o consumido\n4. Todas as regras de negócio aplicadas na tela\n5. Funil de cadastro: a cada 30 dias, atualizar o status de cadastro dos itens definidos no funil que não estejam em pedidos da rede há mais de 6 meses", "entregaveis": [{"conclusao": "", "ok": false, "prazo": "", "resp": "Deivis Manzano", "st": "nao", "t": "Desenvolvimento da tela de postagem de pedidos (pedido de vendas no aplicativo)"}, {"conclusao": "", "ok": false, "prazo": "", "resp": "Deivis Manzano", "st": "nao", "t": "EDI"}, {"conclusao": "", "ok": false, "prazo": "", "resp": "Deivis Manzano", "st": "nao", "t": "Tela: entrar no cliente e ver histórico de pedidos e status"}, {"conclusao": "", "ok": false, "prazo": "", "resp": "Deivis Manzano", "st": "nao", "t": "Tela: limite de crédito total e consumido"}, {"conclusao": "", "ok": false, "prazo": "", "resp": "Deivis Manzano", "st": "nao", "t": "Tela: regras comerciais e todas as regras de negócio"}, {"conclusao": "", "ok": false, "prazo": "", "resp": "Deivis Manzano", "st": "nao", "t": "Tela: funil de cadastro — atualizar a cada 30 dias o status dos itens do funil sem pedido na rede há mais de 6 meses"}], "frente": "Projetos estratégicos", "n": 31, "notas": [{"by": "", "d": "2026-12-04T18:00:00Z", "sys": true, "t": "Macro nomeada \"Pedidos\"; micro atividades incluídas: pedido de vendas no aplicativo e EDI."}, {"by": "", "d": "2026-12-04T18:40:00Z", "sys": true, "t": "Escopo da tela de postagem de pedidos incluído no contexto; micro atividades 31.3 a 31.6 adicionadas."}], "origem": "Nova demanda", "prazo": "2026-12-31", "prioridade": "media", "proxReuniao": "2026-12-11", "recorr": "", "resp": ["Deivis Manzano"], "status": "nao", "titulo": "Pedidos"}]};db=localDb(S);local=true;canWrite=true;dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith('.csv')?'text/csv;charset=utf-8':'text/html;charset=utf-8'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}};$('#bxh').hidden=false;$('#bxc').hidden=false;$('#lreset').hidden=false;setSync('Modo local · alterações salvas só neste navegador');subscribe();return}
+  try{db=await claude.use('db')}catch(e){db=null}
+  try{user=await claude.use('user')}catch(e){user=null}
+  try{dl=await claude.use('downloads')}catch(e){dl=null}
+  if(dl){$('#bxh').hidden=false;$('#bxc').hidden=false}
+  if(!db){clearTimeout(timer);setSync('Entre na sua conta para ver e editar o plano.',true);return}
+  if(user){try{myId=await user.id()}catch(e){}try{const c=await user.can('data.write');canWrite=c!==false}catch(e){canWrite=true}}else canWrite=true;
+  subscribe();
+})();
+function subscribe(){
+  db.collection('acoes').onSnapshot(s=>{
+    if(!s.metadata.fromCache){loaded=true;clearTimeout(window.__pacT);if(!local)setSync(canWrite?'Sincronizado · alterações salvas automaticamente':'Somente leitura: sua conta não tem permissão de edição neste painel. Peça ao dono para liberar Editor.',!canWrite)}
+    items=s.docs.map(d=>{const o={...structuredClone(d.data()),_id:d.id};if(pend[d.id])Object.assign(o,pend[d.id].patch);return o});
+    const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    if(typing&&main.contains(a))renderFilters();else render();
+    if(openId&&drMode==='acao'&&!(typing&&dr.contains(a)))renderDrawer()
+  },e=>{clearTimeout(timer);setSync('Não foi possível carregar os dados ('+(e&&e.code||'erro')+').',true)});
+  db.collection('pessoas').onSnapshot(s=>{
+    pessoas=s.docs.map(d=>P({...d.data(),_id:d.id}));render();
+    if(openId&&drMode==='pessoa'){const a=document.activeElement;if(!(dr.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))renderDrawer()}
+  },()=>{});
+}
+}
+</script>
+</body>
+</html>
