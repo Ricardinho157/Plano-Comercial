@@ -321,7 +321,7 @@ tr.det td{background:var(--soft);padding:10px 14px 14px 58px}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PANEL='https://claude.ai/artifact/CYxLfYys9a4MG3L8xwuVK8';
+const PANEL='https://ricardinho157.github.io/Plano-Comercial/#reuniao';
 const ST={nao:'A iniciar',and:'Em andamento',blq:'Bloqueado',ok:'Concluído'};
 const STK=Object.keys(ST);
 const FRENTES=['Portfólio e preço','Lançamentos','Visitas e execução','Trade','Campanhas e variáveis','Plano Mendoza','Forecast e frete','Controles e painéis','Projetos estratégicos'];
@@ -751,7 +751,7 @@ async function newPessoa(nome){
   if(!canWrite||!db)return;const ref=db.collection('pessoas').doc(),now=new Date().toISOString();
   const d={nome:nome||'',cargo:'',area:'',email:'',emailOk:false,ativo:true,gestores:[],criadoEm:now,atualizadoEm:now};
   pessoas.push(P({...d,_id:ref.id}));render();openDr(ref.id,true,'pessoa');
-  try{await ref.set(d)}catch(e){toast('Não foi possível cadastrar: '+((e&&e.message)||'erro'))}}
+  try{await ref.set(d);toast('✓ Cadastro criado com sucesso.')}catch(e){toast('Não foi possível cadastrar: '+((e&&e.message)||'erro'))}}
 
 function openPerson(n){const p=pByName(n);if(p){openDr(p._id,false,'pessoa');return}if(!canWrite){toast('Sua conta não tem permissão de edição neste painel.');return}newPessoa(n)}
 /* ---------- painel lateral ---------- */
@@ -858,7 +858,7 @@ dr.addEventListener('click',ev=>{
   else if(b.id==='addr'){const v=canon($('#nr').value);if(v&&!R(i).some(x=>nk(x)===nk(v)))save(i._id,{resp:[...R(i),v]},true)}
   else if(b.dataset.er!=null){const e=E(i).slice();e.splice(+b.dataset.er,1);save(i._id,{entregaveis:e},true)}
   else if(b.id==='adde'){const v=$('#ne').value.trim();if(v)addMicro(i._id,v,canon($('#ner').value),$('#ned').value)}
-  else if(b.id==='addn'){const v=$('#nn').value.trim();if(v)save(i._id,{notas:[...N(i).slice(-199),note(v)]},true)}
+  else if(b.id==='addn'){const v=$('#nn').value.trim();if(!v){toast('Escreva a atualização antes de registrar.');$('#nn').focus();return}save(i._id,{notas:[...N(i).slice(-199),note(v)]},true);toast('✓ Atualização registrada com sucesso.')}
   else if(b.hasAttribute('data-fixc')){save(i._id,{prazo:i.conclusao,conclusao:'',notas:sysNote(i,`Data ${fmt(i.conclusao)} movida de conclusão para prazo.`)},true)}
   else if(b.hasAttribute('data-setand'))setStatus(i._id,'and');
   else if(b.hasAttribute('data-setok'))setStatus(i._id,'ok');
@@ -932,7 +932,7 @@ $('#nova').onclick=async()=>{
   if(!canWrite||!db)return;const n=items.reduce((m,i)=>Math.max(m,+i.n||0),0)+1,ref=db.collection('acoes').doc(),now=new Date().toISOString();
   const d={n,titulo:'',frente:flt.fr||'',origem:'Nova demanda',desc:'',passos:'',riscos:'',indicador:'',link:'',resp:me?[me]:[],inicio:today(),prazo:'',conclusao:'',recorr:'',status:'nao',prioridade:'media',cadencia:'',proxReuniao:'',entregaveis:[],notas:[],criadoEm:now,atualizadoEm:now};
   items.push({...d,_id:ref.id});render();openDr(ref.id,true);
-  try{await ref.set(d)}catch(e){toast('Não foi possível criar: '+((e&&e.message)||'erro'))}};
+  try{await ref.set(d);toast(`✓ Macro atividade #${n} criada com sucesso.`)}catch(e){toast('Não foi possível criar: '+((e&&e.message)||'erro'))}};
 try{const s=localStorage.getItem('pac-sort');if(s)sortBy=s;const g=localStorage.getItem('pac-qg');if(g)qGroup=g;me=localStorage.getItem('pac-me')||'';who=localStorage.getItem('pac-who')||'';gst=localStorage.getItem('pac-gst')||''}catch(e){}
 const side=$('#side');let mini=false;try{mini=localStorage.getItem('pac-side')==='1'}catch(e){}
 const setMini=v=>{mini=v;side.classList.toggle('mini',v);const c=$('#colapsa');c.title=c.ariaLabel=v?'Expandir menu lateral':'Recolher menu lateral'};setMini(mini);
