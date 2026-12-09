@@ -51,6 +51,14 @@ select.pill::before{display:none}
 .tag{font-size:12px;font-weight:600;color:var(--mut)}
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--late-bg);color:var(--late);margin-left:6px;vertical-align:middle;white-space:nowrap}
 .badge.mu{background:var(--soft);color:var(--mut)}.badge.b{background:var(--brand-bg);color:var(--brand)}
+.sub>span:not(.sync),.sync:not(.err){display:none}
+.sub:not(:has(.sync.err)){display:none}
+.rcol,.col{background:light-dark(#e6e9f1,var(--soft))!important;border:1px solid light-dark(#d5dae5,transparent)}
+.stog{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;font:inherit}
+.stog b{font:700 18px var(--ft);color:var(--brand-ink)}
+.stog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.stog[aria-expanded=true] svg{transform:rotate(180deg)}.stog:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.stripbar{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -367,7 +375,7 @@ const plink=n=>`<button class="plink" data-person="${esc(n)}" title="Abrir cadas
 const avs=(r,max=4)=>r.length?`<span class="avs">${r.slice(0,max).map(n=>av(n,'sm',1)).join('')}${r.length>max?`<i class="av sm" style="--c:var(--mut)">+${r.length-max}</i>`:''}</span>`:'';
 const pill=(st,lateFlag)=>lateFlag?`<span class="pill s-late">Atrasada</span>`:`<span class="pill s-${esc(st||'nao')}">${esc(ST[st]||'A iniciar')}</span>`;
 let db=null,user=null,dl=null,myId=null,canWrite=false,items=[],pessoas=[],loaded=false,openId=null,drMode='acao',view='inicio',delArm=false;
-let gst='',tArea='',fMin=false;
+let gst='',tArea='',fMin=false,saudeOpen=false,stripOpen=false;try{saudeOpen=localStorage.getItem('pac-saude')==='1'}catch(e){}
 let sortBy='frente',qGroup='status',crMode='macro',calM=today().slice(0,8)+'01',calShow='tudo',calDay='',who='',me='',pres=false;
 const expanded=new Set();
 const flt={q:'',fr:'',p:'',st:'',k:''};
@@ -448,9 +456,9 @@ function renderInicio(){
   <div class="kpis">${k.map(([key,lab,v,sub,cls])=>`<button class="kpi ${cls}" data-go="${key}"><b>${v}</b><span>${lab}</span><small>${esc(sub)}</small></button>`).join('')}</div>
   <div class="hgrid"><section class="sec"><h2>Pendências por pessoa <small>clique numa pessoa para abrir a reunião dela</small></h2>${rows.map(prow).join('')||'<p class="empty">Ninguém com pendências.</p>'}
     <div class="leg"><span><i style="background:var(--late)"></i>Atrasado</span><span><i style="background:var(--soon)"></i>Até domingo</span><span><i style="background:var(--next)"></i>Mais adiante</span><span><i style="background:var(--semc)"></i>Sem prazo</span></div></section>
-  <div style="display:flex;flex-direction:column;gap:14px"><section class="sec"><h2>Saúde do plano <small>o que falta para o plano rodar sozinho</small></h2>
+  <div style="display:flex;flex-direction:column;gap:14px"><section class="sec"><h2 style="margin:0"><button class="stog" data-saude aria-expanded="${saudeOpen}" title="${saudeOpen?'Recolher':'Abrir'} Saúde do plano">Saúde do plano <b>${rp}%</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><small>${saudeOpen?'o que falta para o plano rodar sozinho':'clique para ver os detalhes'}</small></h2><div${saudeOpen?' style="margin-top:10px"':' hidden'}>
     <div class="ready"><b>${rp}%</b><div class="bar"><i style="width:${rp}%"></i></div></div><p class="empty" style="padding:0 0 6px">das macros em aberto têm dono e prazo (ou rotina definida)</p>
-    ${H.map(([key,l,v,sub])=>`<button class="hl ${v?'r':'z'}" data-health="${key}"><b>${v||'✓'}</b><span>${esc(l)}<small>${esc(sub)}</small></span><span class="tag">${v?'Ver →':''}</span></button>`).join('')}</section>
+    ${H.map(([key,l,v,sub])=>`<button class="hl ${v?'r':'z'}" data-health="${key}"><b>${v||'✓'}</b><span>${esc(l)}<small>${esc(sub)}</small></span><span class="tag">${v?'Ver →':''}</span></button>`).join('')}</div></section>
   <section class="sec"><h2>Próximos 14 dias <small>${up.length} prazo${up.length===1?'':'s'}</small></h2>${up.slice(0,14).map(e=>lnRow(e.id,e.num,e.t1,e.t2,e.l?fmtS(e.d)+' · atrasado':wd(e.d)+' '+fmtS(e.d),e.l)).join('')||'<p class="empty">Nenhum prazo nos próximos 14 dias.</p>'}${up.length>14?`<p class="empty">+${up.length-14} no calendário</p>`:''}
     <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="cppauta">Copiar pauta da semana</button></div><textarea id="cp" readonly aria-label="Texto da pauta"></textarea></section></div></div>`}
 
@@ -489,14 +497,16 @@ function renderReuniao(){
   const mt=p&&p.email&&validEmail(p.email)?personText(who,its):null;
   const head=`<div class="phead"><div class="who">${av(who,'lg',1)}<div><h2>${who===NONE?esc(nm):plink(nm)}</h2><p>${who===NONE?'Macros e micro atividades que ainda precisam de dono':p?esc([p.cargo,p.area].filter(Boolean).join(' · ')||'Cargo não informado')+(p.email?' · '+esc(p.email):''):'<span class="warn">Não cadastrado na Equipe</span>'}</p></div></div>
     <div class="pstats"><div><b>${open.length}</b><span>pendentes</span></div><div><b class="${B.late.length?'late':''}">${B.late.length}</b><span>atrasadas</span></div><div><b style="color:var(--soon)">${B.week.length}</b><span>até domingo</span></div><div><b style="color:var(--ok)">${recent.length}</b><span>entregues em 14 dias</span></div></div>
-    <div class="pacts"><button class="btn ghost sm" data-step="-1" aria-label="Pessoa anterior"${ix<=0?' disabled':''}>←</button><button class="btn ghost sm" data-step="1" aria-label="Próxima pessoa"${ix>=order.length-1?' disabled':''}>→</button><button class="btn ghost sm" id="pres">${pres?'Sair da apresentação':'Apresentar'}</button><button class="btn ghost sm" id="cpp">Copiar resumo</button>${mt?`<a class="btn ghost sm" href="${esc(mailHref(p.email,mt.subject,mt.body))}" target="_blank" rel="noopener">E-mail</a>`:''}</div></div>`;
+    <div class="pacts"><button class="btn ghost sm" id="pres">${pres?'Sair da apresentação':'Apresentar'}</button><button class="btn ghost sm" id="cpp">Copiar resumo</button>${mt?`<a class="btn ghost sm" href="${esc(mailHref(p.email,mt.subject,mt.body))}" target="_blank" rel="noopener">E-mail</a>`:''}</div></div>`;
   const we=weekEnd();
   const col=(k,t,sub)=>`<section class="rcol ${k}"><h3><span>${t}<small>${sub}</small></span><span>${B[k].length}</span></h3>${B[k].map(x=>itemCard(x,who)).join('')||'<p class="empty" style="padding:4px">Nada aqui.</p>'}</section>`;
   const mine=items.filter(i=>i.status!=='ok'&&(who===NONE||R(i).includes(who))).sort(byN),rest=items.filter(i=>i.status!=='ok'&&!mine.includes(i)).sort(byN);
   const qa=canWrite?`<div class="sec" style="margin-top:14px"><h2 style="margin-bottom:4px">Combinar nova micro atividade${who===NONE?'':' para '+esc(who.split(' ')[0])}</h2>
     <div class="qadd"><select id="qam" aria-label="Macro atividade">${mine.length?`<optgroup label="${who===NONE?'Macros sem dono':'Macros de '+esc(who.split(' ')[0])}">${mine.map(i=>`<option value="${esc(i._id)}">#${esc(i.n)} ${esc(title(i))}</option>`).join('')}</optgroup>`:''}<optgroup label="Outras macros">${rest.map(i=>`<option value="${esc(i._id)}">#${esc(i.n)} ${esc(title(i))}</option>`).join('')}</optgroup></select>
     <input id="qat" placeholder="O que será feito"><input type="date" id="qad" aria-label="Prazo"><button class="btn" id="qago">Adicionar</button></div></div>`:'';
-  return strip+head+`<div class="leg" style="margin:-6px 0 12px"><span>${flag(0,1)} entrega principal</span><span>${flag(1,1)} tarefa que compõe uma macro</span></div><div class="rcols">${col('late','Atrasado','prazo já passou')}${col('week','Até domingo',fmtS(today())+' a '+fmtS(we))}${col('next','Mais adiante','depois desta semana')}${col('sem','Sem prazo','definir data ou rotina')}</div>`+qa+
+  const myMode=!!me&&who===me;
+  const sbar=myMode?(stripOpen?`<div class="stripbar"><button class="btn ghost sm" data-strip>Recolher outras pessoas ▴</button></div>${strip}`:`<div class="stripbar"><button class="btn ghost sm" data-strip>Ver pendências de outras pessoas ▾</button></div>`):strip;
+  return sbar+head+`<div class="leg" style="margin:-6px 0 12px"><span>${flag(0,1)} entrega principal</span><span>${flag(1,1)} tarefa que compõe uma macro</span></div><div class="rcols">${col('late','Atrasado','prazo já passou')}${col('week','Até domingo',fmtS(today())+' a '+fmtS(we))}${col('next','Mais adiante','depois desta semana')}${col('sem','Sem prazo','definir data ou rotina')}</div>`+qa+
   (recent.length?`<div class="sec donel"><h2>Entregue nos últimos 14 dias <small>${recent.length}</small></h2>${recent.map(x=>lnRow(x.i._id,'#'+(x.kind==='micro'?mnum(x.i,x.k):x.i.n),x.kind==='micro'?x.x.t:title(x.i),x.kind==='micro'?'Micro de '+title(x.i):'Macro',fmt(doneDate(x)))).join('')}</div>`:'')}
 
 /* ---------- minha equipe ---------- */
@@ -658,7 +668,7 @@ const TITLES={inicio:'Plano de ação comercial',reuniao:'Reunião por pessoa',t
 function renderMain(){
   document.querySelectorAll('.nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===view&&!(view==='reuniao'&&me&&who===me)));
   const mel=$('.nav a[data-me]');mel.classList.toggle('on',view==='reuniao'&&!!me&&who===me);
-  $('#h1').textContent=TITLES[view];
+  $('#h1').textContent=view==='reuniao'&&me&&who===me?'Minhas pendências':TITLES[view];
   const ft=['quadro','lista','calendario','cronograma'].includes(view);$('#tools').hidden=!ft;
   const act=[flt.p,flt.st&&ST[flt.st],flt.fr,flt.q&&'“'+flt.q+'”'].filter(Boolean);$('#fsum').textContent=act.length?'Filtrando: '+act.join(' · '):'Sem filtros';
   $('#fk').innerHTML=ft&&flt.k?`<span class="fchip">${esc(KL[flt.k]||flt.k)}<button class="x" data-clrk aria-label="Limpar filtro">×</button></span>`:'';
@@ -884,6 +894,8 @@ main.addEventListener('change',ev=>{const t=ev.target;
   if(t.hasAttribute('data-st')){t.dataset.k!=null?microStatus(t.dataset.id,+t.dataset.k,t.value):setStatus(t.dataset.id,t.value);return}});
 main.addEventListener('click',async ev=>{
   const T_=s=>ev.target.closest(s);let b;
+  if(T_('[data-saude]')){saudeOpen=!saudeOpen;try{localStorage.setItem('pac-saude',saudeOpen?'1':'0')}catch(e){}renderMain();return}
+  if(T_('[data-strip]')){stripOpen=!stripOpen;renderMain();return}
   if(b=T_('[data-person]')){openPerson(b.dataset.person);return}
   if(b=T_('[data-goteam]')){gst=b.dataset.gst;tArea='';go('time');return}
   if(b=T_('[data-gst]')){gst=b.dataset.gst;try{localStorage.setItem('pac-gst',gst)}catch(e){}renderMain();return}
