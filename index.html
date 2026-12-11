@@ -59,6 +59,9 @@ select.pill::before{display:none}
 .stog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .stog[aria-expanded=true] svg{transform:rotate(180deg)}.stog:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 .stripbar{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.ent .obs{grid-column:1/-1!important;min-height:34px;padding:5px 8px;font-size:13px;resize:vertical;background:var(--soft);border-color:transparent}
+.ent .obs:focus{background:var(--card);border-color:var(--line)}
+.mobs{display:block;font-size:12.5px;color:var(--mut);margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere}.mobs::before{content:"💬 "}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -395,7 +398,7 @@ function match(i){
   if(flt.p&&!R(i).includes(flt.p)&&!E(i).some(x=>x.resp===flt.p))return false;
   if(flt.st&&(i.status||'nao')!==flt.st)return false;
   if(flt.k&&KF[flt.k]&&!KF[flt.k](i))return false;
-  if(flt.q){const h=[i.titulo,i.desc,i.passos,i.riscos,i.indicador,R(i).join(' '),i.frente,'#'+i.n,E(i).map(e=>e.t+' '+(e.resp||'')).join(' ')].join(' ');if(!nk(h).includes(nk(flt.q)))return false}
+  if(flt.q){const h=[i.titulo,i.desc,i.passos,i.riscos,i.indicador,R(i).join(' '),i.frente,'#'+i.n,E(i).map(e=>e.t+' '+(e.resp||'')+' '+(e.obs||'')).join(' ')].join(' ');if(!nk(h).includes(nk(flt.q)))return false}
   return true}
 function renderFilters(){
   const opt=(arr,sel,all)=>`<option value="">${all}</option>`+arr.map(v=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v)}</option>`).join('');
@@ -481,7 +484,7 @@ function itemCard(it,person){
   const rec=!isM&&!okD(i.prazo)&&i.recorr?`<span class="badge mu">${esc(i.recorr)}</span>`:'';
   return `<div class="it${lt?' late':''}${it.done?' done':''}" data-open="${esc(i._id)}">
   <button class="ck${it.done?' on':''}" data-done ${ka} aria-label="${it.done?'Reabrir':'Marcar como concluída'}"${d}>✓</button>
-  <div><span class="itk">${flag(isM)}#${esc(isM?mnum(i,it.k):i.n)}${!isM&&it.dono?' · <i>dono</i>':''}${i.prioridade==='alta'?' · <i>alta prioridade</i>':''}</span><strong>${esc(isM?x.t:title(i))}</strong><small>${esc(sub)}</small>
+  <div><span class="itk">${flag(isM)}#${esc(isM?mnum(i,it.k):i.n)}${!isM&&it.dono?' · <i>dono</i>':''}${i.prioridade==='alta'?' · <i>alta prioridade</i>':''}</span><strong>${esc(isM?x.t:title(i))}</strong><small>${esc(sub)}</small>${isM&&x.obs?`<span class="mobs">${esc(x.obs)}</span>`:''}
   <div class="itf"><input type="date" class="dch" data-date ${ka} value="${esc(it.d||'')}" aria-label="Prazo"${d}><select class="pill s-${esc(it.st)}" data-st ${ka} aria-label="Status"${d}>${STK.map(s=>`<option value="${s}"${s===it.st?' selected':''}>${ST[s]}</option>`).join('')}</select>${rec}${extra}</div></div></div>`}
 function renderReuniao(){
   const names=people(),none=workItems(NONE,items).length;
@@ -555,7 +558,7 @@ function renderTime(){
   ${lateList.length?`<section class="sec" style="margin-top:14px"><h2 class="late">Atrasos da equipe <small>${lateList.length}</small></h2>${lateList.map(({r,x})=>lnRow(x.i._id,'#'+(x.kind==='micro'?mnum(x.i,x.k):x.i.n),x.kind==='micro'?x.x.t:title(x.i),r.p.nome+' · '+(x.kind==='micro'?'micro de '+title(x.i):'macro'),'há '+daysLate(x.d)+' d · '+fmtS(x.d),1)).join('')}</section>`:''}`}
 
 /* ---------- lista ---------- */
-function microList(i){const e=E(i);return e.length?`<ul class="el">${e.map((x,k)=>`<li class="${mok(x)?'ok':''}${mlate(i,x)?' late':''}"><span>${mok(x)?'✓':MS(x)==='blq'?'!':'○'}</span><span>${fi(1)}<b>${esc(mnum(i,k))}</b> ${esc(x.t)}${MS(x)==='and'||MS(x)==='blq'?` · <span class="tag">${ST[MS(x)]}</span>`:''}</span><span>${esc(x.resp||'— sem responsável')}</span><span class="nw">${esc(fmt(x.prazo)||'sem data')}</span></li>`).join('')}</ul>`:'<p class="empty" style="padding:0">Sem micro atividades. Abra a macro para quebrar em tarefas.</p>'}
+function microList(i){const e=E(i);return e.length?`<ul class="el">${e.map((x,k)=>`<li class="${mok(x)?'ok':''}${mlate(i,x)?' late':''}"><span>${mok(x)?'✓':MS(x)==='blq'?'!':'○'}</span><span>${fi(1)}<b>${esc(mnum(i,k))}</b> ${esc(x.t)}${MS(x)==='and'||MS(x)==='blq'?` · <span class="tag">${ST[MS(x)]}</span>`:''}${x.obs?`<span class="mobs">${esc(x.obs)}</span>`:''}</span><span>${esc(x.resp||'— sem responsável')}</span><span class="nw">${esc(fmt(x.prazo)||'sem data')}</span></li>`).join('')}</ul>`:'<p class="empty" style="padding:0">Sem micro atividades. Abra a macro para quebrar em tarefas.</p>'}
 const THEAD='<thead><tr><th>#</th><th>Macro atividade</th><th>Responsáveis</th><th>Prazo</th><th>Status</th><th>Micro</th><th></th></tr></thead>';
 function rowHtml(i){
   const e=E(i),l=late(i),ex=expanded.has(i._id),ml=e.filter(x=>mlate(i,x)).length,r=R(i);
@@ -689,20 +692,20 @@ function reportHtml(){
   const fr=frentes(),groups=fr.map(f=>[f,list.filter(i=>i.frente===f)]).concat([['Sem frente',list.filter(i=>!fr.includes(i.frente))]]).filter(g=>g[1].length);
   const row=(l,v)=>v?`<span>${l}</span><p class="p">${e(v)}</p>`:'';
   const block=i=>`<div class="a"><h3>#${e(i.n)} ${e(title(i))}</h3><div class="g">${row('Responsáveis',respTxtP(i))}${row('Status',stTxt(i))}${row('Início',fmt(i.inicio))}${row('Prazo',i.prazo?fmt(i.prazo):(i.recorr||'A definir'))}${row('Conclusão',i.status==='ok'?fmt(i.conclusao):'')}${row('Contexto / objetivo',i.desc)}${row('Próximos passos',i.passos)}${row('Pontos de atenção',i.riscos)}${row('Como medir o sucesso',i.indicador)}</div>`+
-    (E(i).length?`<b>Micro atividades (${E(i).filter(mok).length}/${E(i).length})</b><table><tr><th>#</th><th>Micro atividade</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr>${E(i).map((x,k)=>`<tr${mlate(i,x)?' class="late"':''}><td>${e(mnum(i,k))}</td><td>${e(x.t)}</td><td>${e(x.resp||'—')}</td><td>${fmt(x.prazo)||'—'}</td><td>${ST[MS(x)]}</td></tr>`).join('')}</table>`:'')+
+    (E(i).length?`<b>Micro atividades (${E(i).filter(mok).length}/${E(i).length})</b><table><tr><th>#</th><th>Micro atividade</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr>${E(i).map((x,k)=>`<tr${mlate(i,x)?' class="late"':''}><td>${e(mnum(i,k))}</td><td>${e(x.t)}${x.obs?'<br><span class="m">Obs.: '+e(x.obs)+'</span>':''}</td><td>${e(x.resp||'—')}</td><td>${fmt(x.prazo)||'—'}</td><td>${ST[MS(x)]}</td></tr>`).join('')}</table>`:'')+
     (N(i).filter(n=>!n.sys).length?`<b>Últimas atualizações</b><ul>${N(i).filter(n=>!n.sys).slice(-5).reverse().map(n=>`<li><span class="m">${e(fmtDT(n.d))}</span> ${e(n.t)}</li>`).join('')}</ul>`:'')+`</div>`;
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plano de ação comercial — ${fmt(t)}</title><style>${css}</style></head><body>
 <h1>Plano de ação comercial</h1><p class="m">Relatório gerado em ${e(fmtDT(new Date().toISOString()))}</p>
 <div class="ks">${kp.map(([l,v])=>`<div><b${/atrasadas/.test(l)&&v?' class="late"':''}>${v}</b><span class="m">${l}</span></div>`).join('')}</div>
 <h2>Prazos das macro atividades</h2>${dated.length?`<table><tr><th>Prazo</th><th>#</th><th>Macro atividade</th><th>Responsáveis</th><th>Status</th><th>Micro</th></tr>${dated.map(i=>`<tr${late(i)?' class="late"':''}><td>${fmt(i.prazo)}</td><td>${e(i.n)}</td><td>${e(title(i))}</td><td>${e(respTxtP(i))}</td><td>${e(stTxt(i))}</td><td>${E(i).filter(mok).length}/${E(i).length}</td></tr>`).join('')}</table>`:'<p class="m">Nenhuma.</p>'}
-<h2>Prazos das micro atividades</h2>${mdated.length?`<table><tr><th>Prazo</th><th>#</th><th>Micro atividade</th><th>Responsável</th><th>Macro</th><th>Status</th></tr>${mdated.map(({i,x,k})=>`<tr${mlate(i,x)?' class="late"':''}><td>${fmt(x.prazo)}</td><td>${e(mnum(i,k))}</td><td>${e(x.t)}</td><td>${e(x.resp||'—')}</td><td>${e(title(i))}</td><td>${ST[MS(x)]}</td></tr>`).join('')}</table>`:'<p class="m">Nenhuma micro em aberto com prazo.</p>'}
+<h2>Prazos das micro atividades</h2>${mdated.length?`<table><tr><th>Prazo</th><th>#</th><th>Micro atividade</th><th>Responsável</th><th>Macro</th><th>Status</th></tr>${mdated.map(({i,x,k})=>`<tr${mlate(i,x)?' class="late"':''}><td>${fmt(x.prazo)}</td><td>${e(mnum(i,k))}</td><td>${e(x.t)}${x.obs?'<br><span class="m">Obs.: '+e(x.obs)+'</span>':''}</td><td>${e(x.resp||'—')}</td><td>${e(title(i))}</td><td>${ST[MS(x)]}</td></tr>`).join('')}</table>`:'<p class="m">Nenhuma micro em aberto com prazo.</p>'}
 ${groups.map(([f,l])=>`<h2>${e(f)}</h2>${l.map(block).join('')}`).join('')}
 </body></html>`}
 function csv(){
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const h=['Tipo','#','Frente','Macro atividade','Micro atividade','Responsáveis','Status','Início','Prazo','Recorrência','Conclusão','Atrasada','Contexto','Próximos passos','Pontos de atenção','Indicador','Última atualização'];
+  const h=['Tipo','#','Frente','Macro atividade','Micro atividade','Responsáveis','Status','Início','Prazo','Recorrência','Conclusão','Atrasada','Contexto / observação','Próximos passos','Pontos de atenção','Indicador','Última atualização'];
   const rows=[];items.filter(match).sort(byN).forEach(i=>{rows.push(['Macro',i.n,i.frente,title(i),'',R(i).join(', '),ST[i.status]||'',fmt(i.inicio),fmt(i.prazo),i.recorr||'',i.status==='ok'?fmt(i.conclusao):'',late(i)?'Sim':'',i.desc||'',i.passos||'',i.riscos||'',i.indicador||'',fmtDT(i.atualizadoEm)]);
-    E(i).forEach((x,k)=>rows.push(['Micro',mnum(i,k),i.frente,title(i),x.t,x.resp||'',ST[MS(x)],fmt(x.inicio),fmt(x.prazo),'',fmt(x.conclusao),mlate(i,x)?'Sim':'','','','','','']))});
+    E(i).forEach((x,k)=>rows.push(['Micro',mnum(i,k),i.frente,title(i),x.t,x.resp||'',ST[MS(x)],fmt(x.inicio),fmt(x.prazo),'',fmt(x.conclusao),mlate(i,x)?'Sim':'',x.obs||'','','','','']))});
   return [h,...rows].map(r=>r.map(q).join(';')).join('\r\n')}
 async function baixar(kind){
   if(!dl)return;const t=today();
@@ -792,7 +795,7 @@ function renderDrawer(){
     ${canWrite?`<div class="row"><input id="nr" list="dl-p" placeholder="Nome do responsável"><button class="btn ghost" id="addr">Adicionar</button></div>`:''}
     ${emails.length?`<div class="row" style="margin-top:8px"><a class="btn ghost sm" href="${esc(mailHref(emails.join(','),'Plano de Ação — #'+i.n+' '+title(i),mt))}" target="_blank" rel="noopener">E-mail aos envolvidos (${emails.length})</a></div>`:''}</div>
   <div class="blk"><h4><span style="display:flex;align-items:center;gap:8px">${flag(1,1)}Micro atividades</span><span>${e.filter(mok).length}/${e.length} concluídas</span></h4>
-    ${e.map((x,k)=>{const after=okD(x.prazo)&&okD(i.prazo)&&x.prazo>i.prazo;return `<div class="ent${mok(x)?' done':''}${mlate(i,x)?' late':''}"><input class="t" type="text" data-et="${k}" value="${esc(x.t)}"${d} aria-label="Micro ${esc(mnum(i,k))}">${sel(`data-es="${k}" aria-label="Status da micro"${d}`,STK.map(s=>[s,ST[s]]),MS(x))}<input data-eresp="${k}" list="dl-p" value="${esc(x.resp)}" placeholder="Responsável"${d}><input class="d" type="date" data-ed="${k}" value="${esc(x.prazo)}"${d} aria-label="Prazo da micro">${canWrite?`<button class="x" data-er="${k}" aria-label="Remover micro">×</button>`:'<span></span>'}${after?'<small class="w">O prazo desta micro passa do prazo da macro.</small>':''}</div>`}).join('')||'<p class="empty">Nenhuma micro atividade. Quebre a macro em tarefas com dono e prazo.</p>'}
+    ${e.map((x,k)=>{const after=okD(x.prazo)&&okD(i.prazo)&&x.prazo>i.prazo;return `<div class="ent${mok(x)?' done':''}${mlate(i,x)?' late':''}"><input class="t" type="text" data-et="${k}" value="${esc(x.t)}"${d} aria-label="Micro ${esc(mnum(i,k))}">${sel(`data-es="${k}" aria-label="Status da micro"${d}`,STK.map(s=>[s,ST[s]]),MS(x))}<input data-eresp="${k}" list="dl-p" value="${esc(x.resp)}" placeholder="Responsável"${d}><input class="d" type="date" data-ed="${k}" value="${esc(x.prazo)}"${d} aria-label="Prazo da micro">${canWrite?`<button class="x" data-er="${k}" aria-label="Remover micro">×</button>`:'<span></span>'}<textarea class="obs" data-eobs="${k}" rows="1" placeholder="Observação da micro (opcional)"${d} aria-label="Observação da micro ${esc(mnum(i,k))}">${esc(x.obs||'')}</textarea>${after?'<small class="w">O prazo desta micro passa do prazo da macro.</small>':''}</div>`}).join('')||'<p class="empty">Nenhuma micro atividade. Quebre a macro em tarefas com dono e prazo.</p>'}
     ${canWrite?`<div class="newent"><input id="ne" placeholder="Nova micro atividade"><input id="ner" list="dl-p" placeholder="Responsável"><input type="date" id="ned" aria-label="Prazo da micro"></div><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn ghost" id="adde">Adicionar micro</button></div>`:''}</div>
   <div class="blk"><h4><span>Atualizações e histórico</span></h4>
     ${canWrite?`<textarea id="nn" rows="2" placeholder="O que avançou, o que foi decidido, o que trava…"></textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" id="addn">Registrar atualização</button></div>`:''}
@@ -825,7 +828,7 @@ function renderDrPessoa(){
 dr.addEventListener('input',ev=>{
   if(drMode!=='acao')return;const t=ev.target,i=cur();if(!i)return;
   if(t.dataset.f&&t.dataset.t){schedule(i._id,{[t.dataset.f]:t.value});return}
-  if(t.dataset.et!=null||t.dataset.eresp!=null){const e=E(i).map(x=>({...x}));if(t.dataset.et!=null)e[+t.dataset.et].t=t.value;else e[+t.dataset.eresp].resp=t.value.trim();schedule(i._id,{entregaveis:e})}});
+  if(t.dataset.et!=null||t.dataset.eresp!=null||t.dataset.eobs!=null){const e=E(i).map(x=>({...x}));if(t.dataset.et!=null)e[+t.dataset.et].t=t.value;else if(t.dataset.eobs!=null)e[+t.dataset.eobs].obs=t.value;else e[+t.dataset.eresp].resp=t.value.trim();schedule(i._id,{entregaveis:e})}});
 dr.addEventListener('change',ev=>{
   const t=ev.target;
   if(drMode==='pessoa'){const p=curP();if(!p||!t.dataset.pf)return;const f=t.dataset.pf;
@@ -836,6 +839,7 @@ dr.addEventListener('change',ev=>{
     renderDrawer();return}
   const i=cur();if(!i)return;
   if(t.dataset.eresp!=null){const e=E(i).map(x=>({...x})),k=+t.dataset.eresp,v=canon(t.value);e[k].resp=v;t.value=v;save(i._id,{entregaveis:e});return}
+  if(t.dataset.eobs!=null){save(i._id,{});toast('✓ Observação salva.');return}
   if(t.dataset.t||t.dataset.et!=null){save(i._id,{});return}
   if(t.dataset.es!=null){microStatus(i._id,+t.dataset.es,t.value);return}
   if(t.dataset.ed!=null){microDate(i._id,+t.dataset.ed,t.value);return}
