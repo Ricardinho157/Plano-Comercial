@@ -290,9 +290,13 @@ tr.det td{background:var(--soft);padding:10px 14px 14px 58px}
 <main class="band"><div id="main"><p class="empty">Carregando o plano…</p></div></main>
 </div></div>
 <style>
-#scrim{position:fixed;inset:0;background:rgb(0 0 0/.3);display:none;z-index:20}#scrim.on{display:block}
-#dr{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--card);z-index:21;overflow-y:auto;transform:translateX(100%);transition:transform .2s;box-shadow:-8px 0 30px rgb(0 0 0/.15);padding:16px 22px 40px}
-#dr.on{transform:none}
+#scrim{position:fixed;inset:0;background:rgb(10 14 24/.55);display:none;z-index:20}#scrim.on{display:block}
+#dr{position:fixed;top:50%;left:50%;width:min(1180px,94vw);max-height:92vh;background:var(--card);z-index:21;overflow-y:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 70px rgb(0 0 0/.35);padding:0 30px 30px;transform:translate(-50%,-48%) scale(.98);opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility 0s linear .15s}
+#dr .hd{position:sticky;top:0;z-index:3;background:var(--card);margin:0 -30px 6px;padding:16px 30px 12px;border-bottom:1px solid var(--line)}
+@media(min-width:1000px){#dr .g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){#dr{width:100vw;max-height:100vh;height:100vh;border-radius:0;padding:0 16px 24px}#dr .hd{margin:0 -16px 6px;padding:12px 16px}}
+#dr.on{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:opacity .15s,transform .15s,visibility 0s}
+body:has(#dr.on){overflow:hidden}
 #dr .hd{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:13px;gap:8px}
 #dr .ttl{font:700 22px/1.2 var(--ft);width:100%;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:6px 0;background:none}
 #dr .ttl:focus{border-bottom-color:var(--brand);outline:0}
@@ -391,8 +395,8 @@ function frentes(){const s=new Set(FRENTES);items.forEach(i=>i.frente&&s.add(Str
 const frCol=()=>'var(--brand)';
 
 /* ---------- filtros ---------- */
-const KF={late:i=>late(i)||E(i).some(x=>mlate(i,x)),soon:i=>soon(i)||E(i).some(x=>msoon(i,x)),own:i=>noOwner(i)&&i.status!=='ok',noprazo:i=>i.status!=='ok'&&!okD(i.prazo)&&!i.recorr,and:i=>i.status==='and',ok:i=>i.status==='ok',open:i=>i.status!=='ok',multi:i=>i.status!=='ok'&&R(i).length>=3,stale,stuck:i=>(i.status||'nao')==='nao'&&E(i).some(x=>MS(x)!=='nao'),mnoresp:i=>i.status!=='ok'&&E(i).some(x=>!mok(x)&&!x.resp),mnoprazo:i=>i.status!=='ok'&&E(i).some(x=>!mok(x)&&!okD(x.prazo)),unreg:i=>i.status!=='ok'&&R(i).some(n=>!pByName(n)),nomicro:i=>i.status!=='ok'&&!E(i).length};
-const KL={late:'Com atraso',soon:'Vencem em 7 dias',own:'Macro sem dono',noprazo:'Macro sem prazo',and:'Em andamento',ok:'Concluídas',open:'Em aberto',multi:'3 ou mais responsáveis',stale:'Sem atualização há 7+ dias',stuck:'Status desatualizado',mnoresp:'Com micro sem responsável',mnoprazo:'Com micro sem prazo',unreg:'Responsável não cadastrado',nomicro:'Sem micro atividades'};
+const KF={lateM:late,soonM:soon,late:i=>late(i)||E(i).some(x=>mlate(i,x)),soon:i=>soon(i)||E(i).some(x=>msoon(i,x)),own:i=>noOwner(i)&&i.status!=='ok',noprazo:i=>i.status!=='ok'&&!okD(i.prazo)&&!i.recorr,and:i=>i.status==='and',ok:i=>i.status==='ok',open:i=>i.status!=='ok',multi:i=>i.status!=='ok'&&R(i).length>=3,stale,stuck:i=>(i.status||'nao')==='nao'&&E(i).some(x=>MS(x)!=='nao'),mnoresp:i=>i.status!=='ok'&&E(i).some(x=>!mok(x)&&!x.resp),mnoprazo:i=>i.status!=='ok'&&E(i).some(x=>!mok(x)&&!okD(x.prazo)),unreg:i=>i.status!=='ok'&&R(i).some(n=>!pByName(n)),nomicro:i=>i.status!=='ok'&&!E(i).length};
+const KL={lateM:'Macros atrasadas',soonM:'Macros que vencem em 7 dias',late:'Com atraso',soon:'Vencem em 7 dias',own:'Macro sem dono',noprazo:'Macro sem prazo',and:'Em andamento',ok:'Concluídas',open:'Em aberto',multi:'3 ou mais responsáveis',stale:'Sem atualização há 7+ dias',stuck:'Status desatualizado',mnoresp:'Com micro sem responsável',mnoprazo:'Com micro sem prazo',unreg:'Responsável não cadastrado',nomicro:'Sem micro atividades'};
 function match(i){
   if(flt.fr&&i.frente!==flt.fr)return false;
   if(flt.p&&!R(i).includes(flt.p)&&!E(i).some(x=>x.resp===flt.p))return false;
@@ -439,11 +443,11 @@ const lnRow=(id,num,t1,t2,r,lr)=>`<button class="ln" data-open="${esc(id)}"><b>$
 function renderInicio(){
   const s=stats(),tot=items.length?Math.round(items.reduce((a,i)=>a+prog(i),0)/items.length):0;
   const rp=s.open.length?Math.round(s.ready.length/s.open.length*100):100;
-  const nLate=s.lateM.length+s.lateMi.length,nSoon=s.soonM.length+s.soonMi.length,nao=s.open.filter(i=>(i.status||'nao')==='nao').length;
-  const k=[['open','Macros em aberto',s.open.length,`${s.ms.length} micro em aberto`,''],['and','Em andamento',s.and.length,`${nao} ainda a iniciar`,'and'],['late','Atrasadas',nLate,`${s.lateM.length} macro · ${s.lateMi.length} micro`,nLate?'late':''],['soon','Vencem em 7 dias',nSoon,`${s.soonM.length} macro · ${s.soonMi.length} micro`,nSoon?'soon':''],['own','Sem dono',s.own.length,'macros sem responsável',''],['ok','Concluídas',s.ok.length,`${tot}% do plano entregue`,'ok']];
+  const nLate=s.lateM.length,nSoon=s.soonM.length,nao=s.open.filter(i=>(i.status||'nao')==='nao').length;
+  const k=[['open','Macros em aberto',s.open.length,`${s.ms.length} micro em aberto`,''],['and','Em andamento',s.and.length,`${nao} ainda a iniciar`,'and'],['lateM','Atrasadas',nLate,'macros com prazo vencido',nLate?'late':''],['soonM','Vencem em 7 dias',nSoon,'macros com prazo próximo',nSoon?'soon':''],['own','Sem dono',s.own.length,'macros sem responsável',''],['ok','Concluídas',s.ok.length,`${tot}% do plano entregue`,'ok']];
   const lead=[nLate?`<b class="late">${nLate} ${nLate>1?'itens atrasados':'item atrasado'}</b>`:'<b>Nenhum atraso</b>',nSoon?`<b>${nSoon}</b> vencem nos próximos 7 dias`:'',s.own.length?`<b>${s.own.length} macros</b> ainda sem dono`:'',s.and.length?'':`nenhuma macro marcada como <b>em andamento</b>`].filter(Boolean);
-  const rows=people().map(n=>{const w=workItems(n,items).filter(x=>!x.done),c={late:0,week:0,next:0,sem:0};w.forEach(x=>c[bucketOf(x)]++);return{n,c,t:w.length}}).filter(r=>r.t);
-  const nw=workItems(NONE,items),nc={late:0,week:0,next:0,sem:0};nw.forEach(x=>nc[bucketOf(x)]++);
+  const rows=people().map(n=>{const w=workItems(n,items).filter(x=>!x.done&&x.kind==='macro'),c={late:0,week:0,next:0,sem:0};w.forEach(x=>c[bucketOf(x)]++);return{n,c,t:w.length}}).filter(r=>r.t);
+  const nw=workItems(NONE,items).filter(x=>x.kind==='macro'),nc={late:0,week:0,next:0,sem:0};nw.forEach(x=>nc[bucketOf(x)]++);
   rows.sort((a,b)=>b.c.late-a.c.late||b.t-a.t||a.n.localeCompare(b.n,'pt-BR'));if(nw.length)rows.unshift({n:NONE,c:nc,t:nw.length});
   const max=Math.max(1,...rows.filter(r=>r.n!==NONE).map(r=>r.t));
   const prow=r=>`<button class="prow" data-who="${esc(r.n)}" title="Abrir reunião de ${esc(r.n===NONE?'itens sem responsável':r.n)}"><span class="nm">${av(r.n,'sm')}${esc(r.n===NONE?'Sem responsável':r.n)}</span><span class="sbar" aria-label="${r.c.late} atrasadas, ${r.c.week} até domingo, ${r.c.next} depois, ${r.c.sem} sem prazo">${['late','week','next','sem'].map(b=>r.c[b]?`<i class="${b}" style="width:${Math.min(100,r.c[b]/max*100)}%"></i>`:'').join('')}</span><span class="t${r.c.late?' late':''}">${r.t}</span></button>`;
@@ -454,8 +458,8 @@ function renderInicio(){
   const up=[];s.open.forEach(i=>{if(okD(i.prazo)&&i.prazo<=lim)up.push({d:i.prazo,id:i._id,num:'#'+i.n,t1:title(i),t2:'Macro · '+respTxtP(i),l:late(i)})});
   ms.forEach(({i,x,k})=>{if(!mok(x)&&okD(x.prazo)&&x.prazo<=lim)up.push({d:x.prazo,id:i._id,num:'#'+mnum(i,k),t1:x.t,t2:'Micro · '+(x.resp||'sem responsável'),l:mlate(i,x)})});
   up.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  const myTeam=me&&gestoresList().includes(me)?teamData(me):[],tLate=new Set(myTeam.flatMap(r=>r.c.late.map(ikey))).size;
-  return (tLate?`<div class="alertb"><b>⚠ Sua equipe tem ${tLate} ${tLate>1?'demandas atrasadas':'demanda atrasada'}</b><span>${myTeam.filter(r=>r.c.late.length).map(r=>esc(r.p.nome.split(' ')[0])+' ('+r.c.late.length+')').join(' · ')}</span><a class="btn sm" href="#time" style="margin-left:auto">Abrir Minha equipe</a></div>`:'')+`<p class="lead">${lead.join(' · ')}.</p>
+  const myTeam=me&&gestoresList().includes(me)?teamData(me):[],tLate=new Set(myTeam.flatMap(r=>r.c.late.filter(x=>x.kind==='macro').map(ikey))).size;
+  return (tLate?`<div class="alertb"><b>⚠ Sua equipe tem ${tLate} ${tLate>1?'demandas atrasadas':'demanda atrasada'}</b><span>${myTeam.map(r=>[r,r.c.late.filter(x=>x.kind==='macro').length]).filter(([,n])=>n).map(([r,n])=>esc(r.p.nome.split(' ')[0])+' ('+n+')').join(' · ')}</span><a class="btn sm" href="#time" style="margin-left:auto">Abrir Minha equipe</a></div>`:'')+`<p class="lead">${lead.join(' · ')}.</p>
   <div class="kpis">${k.map(([key,lab,v,sub,cls])=>`<button class="kpi ${cls}" data-go="${key}"><b>${v}</b><span>${lab}</span><small>${esc(sub)}</small></button>`).join('')}</div>
   <div class="hgrid"><section class="sec"><h2>Pendências por pessoa <small>clique numa pessoa para abrir a reunião dela</small></h2>${rows.map(prow).join('')||'<p class="empty">Ninguém com pendências.</p>'}
     <div class="leg"><span><i style="background:var(--late)"></i>Atrasado</span><span><i style="background:var(--soon)"></i>Até domingo</span><span><i style="background:var(--next)"></i>Mais adiante</span><span><i style="background:var(--semc)"></i>Sem prazo</span></div></section>
